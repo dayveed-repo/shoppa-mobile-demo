@@ -1,0 +1,102 @@
+# 02. Authentication
+
+Status: draft
+Branch: feature/auth
+Date: 2026-12-27
+
+## Goal
+
+A new user goes through sign-up (phone number, verification code, profile, main goal) to the Welcome screen, exactly as in Figma. A returning user logs in with phone number and password. The session survives app restarts.
+
+## Context
+
+- Builds on `01-design-system.md`: tokens, `Text`, `Button`, `TextField` (phone and password variants), `IconButton`, `Pill`, `InlineError`, `BrandLoader`, `getErrorMessage`, `ApiError`, the query client.
+- Backend plan: `livelabs-backend-demo/prompts/01-auth.md` (routes, errors, token rules).
+- Figma file `PmGdbP0TbimBp0FzxOQV3l`, page 2: "Create Account" section (phone, phone with keypad, OTP sheet, incorrect code, Create a Profile empty and filled, main goal, Welcome). The "Splash Screen" section (logo splash and the onboarding screen with Apple, Google, Login and Sign Up) is a separate feature.
+- Screens not in Figma, mocked up for approval: https://claude.ai/artifact/EMmb85L4D6KofPSJH35adR (Log in, Log in with wrong details, the "Already have an account? Log in" link on the phone step, the locked main goal). Research: Mobbin's login examples (Instacart, Venmo and others) all use back button, title, fields, then a full-width button; the mockup follows the design's Sign up screen the same way.
+- Skills: `expo-router`, `expo-data-fetching`, `expo-design-system`, `expo-animation`.
+
+## Decisions
+
+User's answers (2026-12-27):
+
+- Follow the Figma steps and flow exactly.
+- A link to Log in on the sign-up screen.
+- Main goal: "Buy stuff" selected and locked; "Earn Money" shown but disabled with "Coming soon".
+- Verification code is a fixed value set on the backend.
+- Phone checked against the country code with `libphonenumber-js` (same rules as the backend).
+- Fields trimmed and email lowercased before sending.
+- Profile photo is **optional**; PNG or JPEG only.
+- Password: at least 8 characters, 1 uppercase, 1 number, checked as you type.
+- Log in with phone number and password.
+- The splash screen is a separate feature (2026-12-27). That includes the onboarding screen in the same Figma section, so the Apple and Google buttons go with it.
+- Unit tests cover the key pieces; Maestro end-to-end comes later, when there's a device setup for it.
+
+Answered one by one (2026-12-28):
+
+- **Libraries:** `expo-secure-store` (tokens, encrypted on the phone), `expo-image-picker` (choose a photo), `libphonenumber-js`, `react-native-keyboard-controller` (from the agreed list; it needs a check that Expo Go on SDK 58 includes it, else we fall back to React Native's `KeyboardAvoidingView` and tell you). All run in Expo Go. No Zod on mobile: the few rules are small functions with tests.
+- **Country:** Nigeria only (+234), as in the design; the country box isn't tappable yet.
+- **When the account is created:** on Continue on the main goal screen, the last step before Welcome. If the email turns out to be taken, the app goes back to Create a Profile with the message under the email field.
+- **Where sign-up details live:** in memory for the sign-up screens only; nothing is saved until the account exists. Leaving sign-up clears them.
+- **First screen:** until the splash feature exists, a signed-out user opens on sign-up step 1, which has the Log in link; Log in links back to Sign up. The back button is hidden on whichever of the two is the first screen.
+- **Expired sessions:** the API client refreshes the access token once on a 401 and retries; if refresh fails, the user is sent to Log in with "Your session has ended. Please log in again."
+- **Home:** a placeholder Home with the user's first name, photo and a Log out button, until the Home feature is planned.
+- **Photo checks:** the picker offers images only and lets the user crop to a square; the app checks the type is PNG or JPEG before upload and shows "Choose a PNG or JPEG image" if not (HEIC from the iPhone camera is converted to JPEG by the picker).
+
+## Scope
+
+- In: sign-up (phone, code sheet, profile, goal), Welcome, Log in, session storage and refresh, route guard, placeholder Home, unit tests.
+- Out (for later): the splash screen and onboarding (separate feature), Apple and Google sign-in, forgot password, other countries, the shopper ("Earn Money") path, Maestro flows, editing the profile.
+
+## Screens and flow
+
+Routes (expo-router, `src/app/`):
+
+- `(auth)/login.tsx`: Log in (mockup).
+- `(auth)/signup/phone.tsx`: step 1 of 3, "Sign up to Shoppa", phone field, Continue, "Already have an account? Log in". Continue requests the code and opens the code sheet.
+- Code sheet (on the phone screen): "Verify your Phone Number", 6 boxes, "Didn't get the code? 0:30" counting down, then "Resend". A wrong code shows the red "Incorrect Code" toast and red boxes; the right code moves on.
+- `(auth)/signup/profile.tsx`: step 2 of 3, "Create a Profile", photo (Add image / Change image), first and last name side by side, email, password with the "8+ characters" hint at the right of the label.
+- `(auth)/signup/goal.tsx`: step 3 of 3, main goal, Continue creates the account.
+- `(auth)/welcome.tsx`: purple Welcome, "Continue to Home".
+- `(app)/index.tsx`: placeholder Home.
+- Guard in the root layout: no session shows sign-up step 1, a session shows `(app)`. While the stored session is read at start, the current launch screen (the Expo default) stays up.
+
+## Components and tokens
+
+New shared components (in `src/components/ui/` unless noted), each with tests:
+
+- `ProgressSteps` (3 segments, as in the design).
+- `OtpInput` (6 boxes, one hidden input so paste and the phone's code autofill work, error state).
+- `Toast` (top banner; error and info styles; used for "Incorrect Code").
+- `BottomSheet` for the code sheet (slides up over a dimmed screen; built with Reanimated, no new library).
+- `AvatarPicker` (oval placeholder, Add image / Change image).
+- `TextField` change: the hint moves to the right end of the label row, as in Figma.
+
+Possible new token: the dim behind the code sheet will be read from Figma when building. If it isn't already a token, it comes to you for approval first.
+
+## Steps
+
+Each step is one commit. Stop after each and wait for the user to commit.
+
+1. **Session plumbing.** Install `expo-secure-store`, `libphonenumber-js`. `src/lib/api.ts` (base URL from `EXPO_PUBLIC_API_URL`, JSON and multipart, throws `ApiError`, adds the access token, one refresh-and-retry on 401), `src/lib/session.ts` (secure storage), `src/features/auth/` (API calls, `useSession` provider), phone and field rules. Tests: rules, API client (token added, refresh once, gives up after a failed refresh), session store. Commit: `feat(auth): add API client and session storage`
+2. **New components.** `ProgressSteps`, `OtpInput`, `Toast`, `BottomSheet`, `AvatarPicker`, `TextField` hint. Added to the design-system preview. Tests. Commit: `feat(ui): add steps, code input, toast, sheet and avatar picker`
+3. **Auth routing.** `(auth)` and `(app)` groups with the guard; placeholder Home with Log out. Tests: guard sends signed-out users to sign-up and signed-in users home; log out clears the session. Commit: `feat(auth): add auth routing and placeholder home`
+4. **Phone and code.** Phone step with the Log in link, code sheet with countdown, resend, wrong code, taken number message. Tests. Commit: `feat(auth): add phone verification step`
+5. **Profile.** Install `expo-image-picker`. Create a Profile with live password rules, PNG or JPEG check. Tests. Commit: `feat(auth): add create profile step`
+6. **Goal, register and Welcome.** Locked goal screen, register call (multipart with the photo if chosen), Welcome screen. Tests: register success stores the session; email taken returns to the profile step. Commit: `feat(auth): create account and show welcome`
+7. **Log in.** Log in screen from the mockup, wrong-details message, link back to Sign up. Tests. Commit: `feat(auth): add log in`
+8. **Docs.** AGENTS.md: session and API client rules, `EXPO_PUBLIC_API_URL`, the auth flow as a planned Maestro flow. Commit: `docs(auth): record session and API rules`
+
+## Tests
+
+- Unit (key features): phone and password rules, API client refresh, session storage, every new component, the route guard, each step's validation and error handling (wrong code, taken phone, taken email, wrong login), double-tap blocked on every async button.
+- End-to-end: Maestro sign-up and log in flows written later.
+
+## Verification
+
+- After each step: `npx tsc --noEmit`, `npm test`, `npx expo export --platform android` to a scratch folder.
+- On your iPhone in Expo Go, with the backend running and `EXPO_PUBLIC_API_URL` set to your computer's local network address (e.g. `http://192.168.x.x:3000`): sign up a new number with the fixed code, add a photo, reach Welcome, close and reopen the app (still signed in), log out, log in again.
+
+## Result
+
+Filled in at close-out.
