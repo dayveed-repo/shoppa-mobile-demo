@@ -1,6 +1,6 @@
 # 02. Authentication
 
-Status: draft
+Status: approved
 Branch: feature/auth
 Date: 2026-12-27
 
