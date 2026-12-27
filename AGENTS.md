@@ -103,7 +103,7 @@ prompts/               # feature plans (history)
 
 ## Testing
 
-- Unit tests (`jest-expo`) sit beside the code as `*.test.ts(x)`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
+- Unit tests (`jest-expo` + `@testing-library/react-native`) sit beside the code as `*.test.ts(x)`, except screens: Expo Router turns every file in `src/app/` into a route, so screen tests go in `src/__tests__/app/` mirroring the route path. Run them with `npm test`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
 - End-to-end tests are Maestro flows in `.maestro/`, only for the critical flows agreed with the user, listed here once agreed:
   - _None agreed yet._
 - Never mark a check passed without running it.
@@ -142,7 +142,7 @@ End every piece of work that changes code with this report. Use these headings i
 
 ## Checks
 
-Type check, lint, unit tests and the Android bundle export pass before any task is called done (`npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test` once jest-expo is set up), plus the Maestro flow for the area touched when one exists. Visual checks happen on the user's iPhone in Expo Go.
+Type check, lint, unit tests and the Android bundle export pass before any task is called done (`npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test`), plus the Maestro flow for the area touched when one exists. Visual checks happen on the user's iPhone in Expo Go.
 
 ## Ask first
 
