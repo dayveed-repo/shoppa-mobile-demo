@@ -69,7 +69,7 @@ export function BrandLoader({
   const label = message ? (slow ? slowMessage : message) : 'Loading';
 
   if (!visible) {
-    return <View testID={`${testID}-pending`} className={compact ? 'h-6 w-6' : 'flex-1'} />;
+    return <View testID={`${testID}-pending`} className={compact ? 'h-6 w-6' : 'grow'} />;
   }
 
   return (
@@ -79,7 +79,8 @@ export function BrandLoader({
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityLiveRegion="polite"
-      className={compact ? 'items-center justify-center' : 'flex-1 items-center justify-center gap-4 px-5'}
+      // `grow`, not `flex-1`, so it never collapses inside a scroll view.
+      className={compact ? 'items-center justify-center' : 'grow items-center justify-center gap-4 px-5'}
     >
       <Bag size={compact ? 24 : 88} />
       {!compact && message ? (

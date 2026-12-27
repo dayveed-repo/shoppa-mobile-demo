@@ -43,7 +43,9 @@ export function StateLayout({ icon, tone, title, message, children, testID }: St
   }));
 
   return (
-    <View testID={testID} className="flex-1 items-center justify-center gap-2.5 px-8 py-10">
+    // `grow`, not `flex-1`: fills a screen, but sizes to its content inside a
+    // card or scroll view (flex-1 starts at zero height and collapses there).
+    <View testID={testID} className="grow items-center justify-center gap-2.5 px-8 py-10">
       <Animated.View style={floatStyle}>
         <View
           className={cn(
