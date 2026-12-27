@@ -28,6 +28,19 @@ export const colors = {
   info: '#2189F9',
 } as const;
 
+/**
+ * Font families. React Native picks a weight by family name, so each weight is
+ * its own family: use `font-sans-semibold`, never `font-semibold`.
+ * Files are loaded in src/theme/fonts.ts.
+ */
+export const fontFamily = {
+  sans: ['Onest_400Regular'],
+  'sans-medium': ['Onest_500Medium'],
+  'sans-semibold': ['Onest_600SemiBold'],
+  'sans-bold': ['Onest_700Bold'],
+  display: ['ClashGrotesk-Semibold'],
+} as const;
+
 type FontSize = [
   size: string,
   options: { lineHeight: string; letterSpacing: string },

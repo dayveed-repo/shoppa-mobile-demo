@@ -21,7 +21,7 @@ Set up the tokens, fonts, icons and shared components every Shoppa screen will u
 From the user:
 - NativeWind **4.2.7** stable with Tailwind 3; tokens in `tailwind.config.js`.
 - Icons: **export the SVGs the design uses from Figma** into `assets/icons/`, rendered with `react-native-svg`.
-- Fonts: **Clash Grotesk** (headings) files supplied by the user into `assets/fonts/`; **Onest** (body) from `@expo-google-fonts/onest`. Loaded with the `expo-font` config plugin.
+- Fonts: **Clash Grotesk** (headings) files supplied by the user into `assets/fonts/`; **Onest** (body) from `@expo-google-fonts/onest`. Loaded at startup with `useFonts` from `expo-font`, holding the splash screen until they're ready (changed from the config plugin during the build: the plugin doesn't work in Expo Go, where the user tests). A config plugin can replace this once the app moves to a development build.
 - **Light mode only.** `userInterfaceStyle: "light"`. Tokens named by role so dark mode can be added later.
 
 Defaults picked (change any before approving):
@@ -135,7 +135,7 @@ Export from Figma as SVG (24 px, `currentColor` stroke or fill): bag, plus-circl
 Each step is one commit. Stop after each and wait for the user to commit.
 
 1. **Styling foundation.** Install `nativewind@4.2.7`, `tailwindcss@3`, `react-native-css-interop` peers per the NativeWind docs; add `tailwind.config.js`, `global.css`, Babel and Metro config, `nativewind-env.d.ts`; `src/theme/tokens.ts`; set `userInterfaceStyle: "light"`. Commit: `feat(design-system): add NativeWind and Shoppa tokens`
-2. **Fonts.** Add `@expo-google-fonts/onest` and Clash Grotesk files (from the user), register with the `expo-font` config plugin, map `font-display`, `font-sans`, etc. Commit: `feat(design-system): add Onest and Clash Grotesk fonts`
+2. **Fonts.** Add `@expo-google-fonts/onest` and Clash Grotesk files (from the user), load them with `useFonts` in the root layout (Expo Go compatible), map `font-display`, `font-sans`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (one family per weight, since React Native picks weights by family name). Commit: `feat(design-system): add Onest and Clash Grotesk fonts`
 3. **Unit test setup.** Install `jest-expo` and `@testing-library/react-native` (new dependency, needs approval), `jest.config.js`, `npm test` script, one smoke test. Commit: `chore(test): set up jest-expo`
 4. **Icons.** Install `react-native-svg`; add the exported SVGs and `<Icon />`. Commit: `feat(design-system): add icon set from Figma`
 5. **Text, Button, IconButton, Pill, InlineLoader** with tests (pending state, no double press, loading label, accessibility state). Commit: `feat(design-system): add text and button components`
