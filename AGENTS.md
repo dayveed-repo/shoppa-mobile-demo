@@ -54,7 +54,12 @@ The theme and tokens set in this project are the only source of colours, type, s
 - Use the tokens through NativeWind classes. Never hardcode a hex value, font size, spacing value or radius, and never use Tailwind's default palette or arbitrary values (`bg-[#fff]`, `p-[13px]`) in screens.
 - **IMPORTANT: new tokens need approval.** If a design needs a value with no token, list it in the plan as a proposed token (name, value, where used) and wait for the user to approve it before adding it. Don't approximate with the nearest token silently: say so.
 - Reusable UI (buttons, inputs, cards, list rows, empty and error states) lives in `src/components/ui/` and is built once from tokens. Screens compose these instead of restyling.
-- Tokens are not set yet. Where they live and their names are decided in the design-system plan, then recorded here.
+- **Tokens** live in `src/theme/tokens.ts` (read by `tailwind.config.js`; JS such as Reanimated or SVG fills imports the same file). Tailwind's default colours, font sizes and radii are removed; its 4 px spacing scale stays. Screen side padding is `px-5`.
+  - Colours: `primary` `primary-soft` `primary-muted`, `ink` `ink-strong`, `grey-400` `grey-300` `grey-200` `grey-150` `grey-100` `grey-50` `grey-25`, `white` `black`, `success` `danger` `danger-soft` `info`. Disabled primary is `bg-primary/40`.
+  - Type: `text-display` and `text-title` (Clash Grotesk), `text-heading` `text-body-lg` `text-body` `text-body-sm` `text-caption` (Onest). Fonts are one family per weight: `font-display`, `font-sans`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (never `font-semibold`). Prefer `<Text variant weight>`.
+  - Radii: `rounded-full` (buttons, pills), `rounded-xl` 16 (cards), `rounded-lg` 14 (fields), `rounded-sm` 6 (thumbnails). Motion: `motion.fast` 150 ms, `motion.loop` 1400 ms.
+- **Components** (`src/components/ui/`): `Text`, `Icon` (names from `assets/icons`, `npm run icons` after adding one), `Button` (`primary` `white` `glass` `soft`), `Pill` (`soft` `solid` `outline`), `IconButton`, `TextField` (`text` `password` `phone`), `InlineLoader`, `InlineError`, `BrandLoader`, `EmptyState`, `ErrorState`. See them all on a device at `/dev/design-system` (dev builds only).
+- Shared components that fill space use `grow`, not `flex-1`: `flex-1` starts at zero height and collapses inside a card or scroll view.
 
 ## Loading, empty and async states
 
@@ -62,12 +67,12 @@ Every screen and action uses the shared components below, so the whole app feels
 
 - **Page and list loading:** the brand loader (`<BrandLoader />`), an animated loader built from the Shoppa logo and theme. Use it for a screen's first load and a list's first load, never `ActivityIndicator` or "Loading..." text. Pull-to-refresh and loading the next page keep the content on screen and show a small inline loader instead of replacing it.
 - **Empty data:** the shared `<EmptyState />` for every empty list or screen with no data. Same layout everywhere (illustration or icon, title, one line of help, optional action such as "Post a list"); only the copy and icon change. Each screen gets its own message written for that screen, never a generic "No data".
-- **Load errors:** the shared error state with a plain-language message and a **Try again** action that refetches.
-- **Buttons that start async work** (submit, pay, send offer, accept): use the shared `<Button>` driven by the TanStack Query mutation.
+- **Load errors:** `<ErrorState message={getErrorMessage(error)} onRetry={refetch} />`. If cached data is on screen, keep it and show the error inline instead.
+- **Buttons that start async work** (submit, pay, send offer, accept): `<Button>` or `<Pill>` with `loading={mutation.isPending}` (or an `onPress` that returns a promise) and `error={...}`.
   - While it runs, the button shows a loading indicator in place of its label and states what is happening where useful ("Paying…").
   - It cannot be pressed again until it finishes: disabled while pending, and the handler ignores presses while pending. Payments and wallet actions also send an idempotency key so a retried request can't charge twice.
-  - On failure, network and server errors retry automatically (TanStack Query `retry`, a small number with backoff); validation and permission errors (4xx) don't retry.
-  - When it still fails, show a clear message saying what failed and what to do (from the API's error message when it is safe to show, otherwise a friendly fallback), with a way to try again. Never fail silently or show raw error text.
+  - On failure, network errors, timeouts and 5xx retry automatically (`src/lib/query-client.ts`: 2 retries, 1 s then 2 s); 4xx never retry. API calls throw `ApiError` (`src/lib/api-error.ts`) for non-2xx responses.
+  - When it still fails, show `getErrorMessage(error)` (`src/lib/errors.ts`) under the control, with a way to try again. Never fail silently or show raw error text. Add new cases to `errors.ts`, not to screens.
 - Unit test the shared pieces: the button's pending and no-double-press behaviour, and the error-message mapping.
 
 ## Building from designs

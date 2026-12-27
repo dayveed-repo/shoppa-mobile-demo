@@ -7,4 +7,9 @@ describe('Index screen', () => {
     await render(<Index />);
     expect(screen.getByText('Shoppa')).toBeOnTheScreen();
   });
+
+  it('links to the design system preview in development', async () => {
+    await render(<Index />);
+    expect(screen.getByText('Open design system preview')).toBeOnTheScreen();
+  });
 });

@@ -1,6 +1,6 @@
 # 01. Design system
 
-Status: approved
+Status: built (awaiting device check of the preview screen)
 Branch: feature/design-system
 Date: 2026-12-27
 
@@ -158,4 +158,18 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Built on `feature/design-system`, one commit per step (steps 1 to 9).
+
+- Tokens, fonts, 31 icons, `Text`, `Button`, `Pill`, `IconButton`, `TextField`, `InlineLoader`, `InlineError`, `BrandLoader`, `EmptyState`, `ErrorState`, the query client with the retry rule, `getErrorMessage`, and the `/dev/design-system` preview.
+- Tests: 14 files, 69 tests (jest-expo). Type check and Android bundle export pass. Lint not run yet (`expo lint` would install ESLint, a new dependency).
+
+Changes from the plan, and why:
+- Fonts load with `useFonts`, not the config plugin, which doesn't work in Expo Go.
+- Font families sit in Tailwind `extend`: NativeWind's preset overrode `sans` with a system font that rendered as a serif on iOS.
+- Figma's "chevron-right-small" points left (the back button): saved as `chevron-left`, mirrored for `chevron-right`. The set has no open eye, so `eye` was drawn to match `eye-off`.
+- Added a `Pill` `outline` variant (white, `grey-50` border) for Try again, from the approved mockup.
+- Field focus border `primary` and error border `danger`, and 40% opacity for disabled white, glass and soft buttons: not in the design; use existing tokens. Approved by the user 2026-12-27, along with the drawn `eye` icon and the `outline` pill.
+- Reanimated 4's own Jest mock needs a native or browser runtime; tests use `test/reanimated-mock.js` instead (animations jump to their end value; `setReducedMotion` for Reduce Motion tests).
+- Screen tests live in `src/__tests__/app/` because Expo Router turns every file in `src/app/` into a route.
+- Offline pause (NetInfo + `onlineManager`) left out: new dependency. Queries refetch when the app returns to the foreground (`AppState` + `focusManager`).
+- Idempotency keys: rule recorded; the helper comes with the API client in the first feature that moves money.
