@@ -1,35 +1,136 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Shoppa mobile
 
-## Expo has changed — do not trust your training data
+Expo React Native app for Shoppa. A buyer posts a shopping list with a budget, agrees a price with a shopper in chat, and pays from their wallet. The API (NestJS) lives in `../livelabs-backend-demo`.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
+This is a demo project for an interview: keep it small, polished and well tested rather than broad.
 
-1. Run `npx @expo/agent-cli docs:search <query>`.
-2. If the CLI can't find docs for this SDK, use the major version of `expo` in `package.json` to fetch `https://docs.expo.dev/versions/v<major>.0.0/`.
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+This file is the project's memory: it holds every decision that is still true. Plans in `prompts/` are history.
 
-## Navigation & Routing
+## Product terms
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+Use these names in code, routes and copy so both repos say the same thing.
 
-## Expo Services
+- **Buyer**: posts a list and pays. **Shopper**: shops the list and gets paid. One account can be either.
+- **List**: items plus a budget. **Offer**: a shopper's price for a list, agreed in **chat**.
+- **Wallet**: each user's balance. Paying for an agreed list moves money from the buyer's wallet.
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
+## Expo
 
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+- Expo ships breaking changes every SDK release (this app is on SDK 58), so don't trust memory. Search the docs with the agent CLI (see Commands at the end), or read `https://docs.expo.dev/versions/v58.0.0/`. For anything else, start from https://docs.expo.dev/llms.txt.
+- Routes live in `src/app/`: every file is a screen and `_layout.tsx` files define navigators. Keep components, hooks and utils outside `src/app/`. Import `Link`, `router` and `useLocalSearchParams` from `expo-router`.
+- `ios/` and `android/` are generated. Never create or edit them by hand; configure native behaviour in `app.json` and config plugins.
+- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to see whether a development build is needed.
+- Install packages with `npx @expo/agent-cli install <pkg>`, never `npm install`.
+- Typed routes and the React Compiler are on (`app.json` experiments): don't add `useMemo`/`useCallback` for performance by habit.
+
+## Skills
+
+Load the matching Expo skill before starting the work, and follow it over memory.
+
+| Work | Skill |
+| --- | --- |
+| Anything Expo, start here | `expo-overview` |
+| Screens, navigation, routing, deep links | `expo-router` |
+| API calls, caching, server state | `expo-data-fetching` |
+| Tokens, theme, reusable components | `expo-design-system` |
+| Animations and gestures | `expo-animation` |
+
+## Libraries
+
+Each library has one job. These are chosen; install each with the agent CLI when the first feature needs it, in its own commit. Ask before adding anything else or swapping one of these.
+
+- **Styling:** NativeWind (Tailwind classes) everywhere. No `StyleSheet.create` or inline style objects except where a library requires a style prop; then read values from the tokens.
+- **Keyboard:** `react-native-keyboard-controller` for every screen with inputs (forms, chat). Needs a development build.
+- **Server data:** TanStack Query for every API read and write: caching, retries, refetching. No fetching in `useEffect`. Query keys and API functions live together per feature.
+- **Images:** `expo-image`, never React Native's `Image`.
+- **Push notifications:** `expo-notifications`, only for the features we agree on.
+- **Animation and gestures:** Reanimated and Gesture Handler (already installed).
+- **Tests:** `jest-expo` for unit tests, Maestro for end-to-end tests.
+
+## Design system
+
+The theme and tokens set in this project are the only source of colours, type, spacing, radii and shadows.
+
+- Use the tokens through NativeWind classes. Never hardcode a hex value, font size, spacing value or radius, and never use Tailwind's default palette or arbitrary values (`bg-[#fff]`, `p-[13px]`) in screens.
+- **IMPORTANT: new tokens need approval.** If a design needs a value with no token, list it in the plan as a proposed token (name, value, where used) and wait for the user to approve it before adding it. Don't approximate with the nearest token silently: say so.
+- Reusable UI (buttons, inputs, cards, list rows, empty and error states) lives in `src/components/ui/` and is built once from tokens. Screens compose these instead of restyling.
+- Tokens are not set yet. Where they live and their names are decided in the design-system plan, then recorded here.
+
+## Building from designs
+
+Designs are attached in the chat. Screens must match them: layout, spacing, sizes, colours, type, radii, icons and copy.
+
+- Icons, fonts and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. If an asset is missing, use a marked placeholder and list it.
+- UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. In a new session, ask for the design to be attached again.
+- After building, run the app (development is on Windows, so use Android: `npx @expo/agent-cli smoke --android`), open the screenshot, compare it with the design, list every difference, fix and repeat. Say which values were estimated from an image.
+
+## Structure
+
+```
+src/
+  app/                 # routes only
+  components/ui/       # design-system components
+  features/<feature>/  # feature components, hooks, API functions and query keys
+  lib/                 # api client, query client, helpers
+  theme/               # tokens (until the design-system plan decides otherwise)
+.maestro/              # end-to-end flows
+prompts/               # feature plans (history)
+```
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
+- The API base URL comes from `EXPO_PUBLIC_API_URL`. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
+- Money arrives from the API in integer minor units. Format it for display in one helper; never do money maths in floats.
+- Screens that load data handle loading (skeletons, not "Loading..." text), error and empty states.
+- Every input screen works with the keyboard open on a small Android phone.
+- Whenever you need the user's input, use the question panel with two to four options, the recommended one first.
+
+## Testing
+
+- Unit tests (`jest-expo`) sit beside the code as `*.test.ts(x)`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
+- End-to-end tests are Maestro flows in `.maestro/`, only for the critical flows agreed with the user, listed here once agreed:
+  - _None agreed yet._
+- Never mark a check passed without running it.
+
+## Git and commits
+
+The user makes every commit and creates every branch. Never run `git add`, `git commit`, `git push`, `git switch -c` or any other command that changes git history or branches.
+
+- Each major feature gets its own branch from the default branch (`master`), named `feature/<short-kebab-name>`; fixes use `fix/<name>`, chores `chore/<name>`. Propose the name in the plan.
+- Break every plan into steps that are each one commit. After each step, stop and give: the files changed, the checks that passed, and a suggested message in Conventional Commits form (`feat(lists): add create list screen`). Wait until the user says they've committed before starting the next step.
+
+## How we build features
+
+For a new feature or a change across several files. Small fixes and questions skip this.
+
+1. **Understand.** Read the code involved. Open an earlier plan only if this feature builds directly on it (pick by file name). Load the matching skill and read the current docs for the APIs you'll use. Check the backend's routes and response shapes for anything the screen calls.
+2. **Ask.** If a real decision is unclear (scope, visible behaviour, data shape), ask in the question panel, batched into one round. Pick defaults for the rest and list them. If a decision in this file looks wrong, raise it instead of changing it.
+3. **Plan.** Copy `prompts/TEMPLATE.md` to `prompts/NN-feature-name.md` (next number) and fill it in, including the branch name, the commit-sized steps and any proposed tokens. The plan must be self-contained, so a fresh session can build it from this file plus the plan alone.
+4. **IMPORTANT: stop and wait.** Write no app code until the user approves the plan. On approval, set `Status: approved` and ask the user to create the branch.
+5. **Build** one step at a time, following "Git and commits". If a step turns out wrong, stop and explain instead of redesigning.
+6. **Close out.**
+   - Run the plan's Verification and give the report described under Reporting.
+   - Add a short `## Result` to the plan and set `Status: done`.
+   - Update this file: put each lasting decision in the section it belongs to. Replace rules that are no longer true instead of appending.
+
+## Reporting
+
+End every piece of work that changes code with this report. Use these headings in this order and leave out empty ones.
+
+- **Done:** one line on the outcome, then the files changed and what changed in each.
+- **Verified:** each check with ✅ or ❌ and its evidence (command output, screenshot). List what wasn't checked as ❌ with the reason.
+- **Commit:** the suggested commit message (and branch, if new).
+- **You need to:** numbered actions only the user can take (keys, env values, assets, commits).
+- **Test it yourself:** numbered steps from a fresh start, ending with `Expected:` and what the user should see.
+- **Notes:** defaults picked, trade-offs, and anything left for later.
+
+## Checks
+
+Type check, lint and unit tests pass before any task is called done (`npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test` once jest-expo is set up), plus the Maestro flow for the area touched when one exists.
+
+## Ask first
+
+Adding a dependency not listed under Libraries, adding a design token, changing an agreed API contract, or deleting data.
 
 <!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
 <!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
