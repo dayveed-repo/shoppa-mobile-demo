@@ -40,7 +40,7 @@ Load the matching Expo skill before starting the work, and follow it over memory
 Each library has one job. These are chosen; install each with the agent CLI when the first feature needs it, in its own commit. Ask before adding anything else or swapping one of these.
 
 - **Styling:** NativeWind (Tailwind classes) everywhere. No `StyleSheet.create` or inline style objects except where a library requires a style prop; then read values from the tokens.
-- **Keyboard:** `react-native-keyboard-controller` for every screen with inputs (forms, chat). Needs a development build.
+- **Keyboard:** `react-native-keyboard-controller` for every screen with inputs (forms, chat). Check it runs in Expo Go before adding it; if it needs a development build, raise it with the user.
 - **Server data:** TanStack Query for every API read and write: caching, retries, refetching. No fetching in `useEffect`. Query keys and API functions live together per feature.
 - **Images:** `expo-image`, never React Native's `Image`.
 - **Push notifications:** `expo-notifications`, only for the features we agree on.
@@ -77,7 +77,8 @@ Designs come from the Figma file (https://www.figma.com/design/PmGdbP0TbimBp0Fzx
 - Icons, fonts and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. If an asset is missing, use a marked placeholder and list it.
 - **Screens or features not in the design:** research first. Look at how good apps handle the same screen on https://mobbin.com/ and, for motion, https://60fps.design/. Then build a sample mockup (an artifact page) that uses this project's tokens and components, and wait for the user to approve it before writing any app code. Put the references used and the approved mockup's link in the plan.
 - UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. In a new session, ask for the design to be attached again.
-- After building, run the app (development is on Windows, so use Android: `npx @expo/agent-cli smoke --android`), open the screenshot, compare it with the design, list every difference, fix and repeat. Say which values were estimated from an image.
+- **Device testing is on the user's iPhone in Expo Go.** Don't boot an Android emulator or iOS simulator (too slow and heavy on this machine). The agent's own checks are type check, lint, unit tests and an Android bundle (`npx expo export --platform android --output-dir <scratch folder>`), which proves the app compiles. Then the user runs `npx expo start` (the agent may start it in the background when asked), opens it in Expo Go, and shares screenshots; compare them with the design, list every difference, fix and repeat. Say which values were estimated from an image.
+- Because the app runs in Expo Go, prefer libraries Expo Go includes. A library that needs a development build must be raised with the user before it's added.
 
 ## Structure
 
@@ -141,7 +142,7 @@ End every piece of work that changes code with this report. Use these headings i
 
 ## Checks
 
-Type check, lint and unit tests pass before any task is called done (`npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test` once jest-expo is set up), plus the Maestro flow for the area touched when one exists.
+Type check, lint, unit tests and the Android bundle export pass before any task is called done (`npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test` once jest-expo is set up), plus the Maestro flow for the area touched when one exists. Visual checks happen on the user's iPhone in Expo Go.
 
 ## Ask first
 

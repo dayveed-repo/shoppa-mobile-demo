@@ -152,7 +152,8 @@ Each step is one commit. Stop after each and wait for the user to commit.
 ## Verification
 
 - `npx @expo/agent-cli typecheck`, `npx @expo/agent-cli lint`, `npm test` all pass.
-- `npx @expo/agent-cli smoke --android` on `/dev/design-system`: screenshot compared with the Figma splash, create-account and messages frames (button, field, pill, empty state); differences listed and fixed.
+- `npx expo export --platform android` bundles cleanly.
+- On the user's iPhone in Expo Go, `/dev/design-system`: the user's screenshots compared with the Figma splash, create-account and messages frames (button, field, pill, empty state); differences listed and fixed.
 - Brand loader, button pending state and empty states compared with the approved mockup.
 
 ## Result
