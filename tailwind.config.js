@@ -9,10 +9,11 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     colors: { transparent: 'transparent', current: 'currentColor', ...colors },
-    fontFamily,
     fontSize,
     borderRadius,
-    extend: {},
+    // Font families go in `extend`: NativeWind's preset sets `sans` in its own
+    // `extend` (a system font), which would otherwise override ours on device.
+    extend: { fontFamily },
   },
   plugins: [],
 };
