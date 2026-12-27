@@ -25,7 +25,7 @@ Use these names in code, routes and copy so both repos say the same thing.
 
 ## Skills
 
-Load the matching Expo skill before starting the work, and follow it over memory.
+Load the matching Expo skill before starting the work, and follow it over memory. The skills are committed in `.agents/skills/<name>/SKILL.md`: if the skill isn't offered as a tool, read that file (and the references it links) directly.
 
 | Work | Skill |
 | --- | --- |
@@ -56,11 +56,26 @@ The theme and tokens set in this project are the only source of colours, type, s
 - Reusable UI (buttons, inputs, cards, list rows, empty and error states) lives in `src/components/ui/` and is built once from tokens. Screens compose these instead of restyling.
 - Tokens are not set yet. Where they live and their names are decided in the design-system plan, then recorded here.
 
+## Loading, empty and async states
+
+Every screen and action uses the shared components below, so the whole app feels the same. Never build a one-off spinner, empty message or error banner in a screen.
+
+- **Page and list loading:** the brand loader (`<BrandLoader />`), an animated loader built from the Shoppa logo and theme. Use it for a screen's first load and a list's first load, never `ActivityIndicator` or "Loading..." text. Pull-to-refresh and loading the next page keep the content on screen and show a small inline loader instead of replacing it.
+- **Empty data:** the shared `<EmptyState />` for every empty list or screen with no data. Same layout everywhere (illustration or icon, title, one line of help, optional action such as "Post a list"); only the copy and icon change. Each screen gets its own message written for that screen, never a generic "No data".
+- **Load errors:** the shared error state with a plain-language message and a **Try again** action that refetches.
+- **Buttons that start async work** (submit, pay, send offer, accept): use the shared `<Button>` driven by the TanStack Query mutation.
+  - While it runs, the button shows a loading indicator in place of its label and states what is happening where useful ("Paying…").
+  - It cannot be pressed again until it finishes: disabled while pending, and the handler ignores presses while pending. Payments and wallet actions also send an idempotency key so a retried request can't charge twice.
+  - On failure, network and server errors retry automatically (TanStack Query `retry`, a small number with backoff); validation and permission errors (4xx) don't retry.
+  - When it still fails, show a clear message saying what failed and what to do (from the API's error message when it is safe to show, otherwise a friendly fallback), with a way to try again. Never fail silently or show raw error text.
+- Unit test the shared pieces: the button's pending and no-double-press behaviour, and the error-message mapping.
+
 ## Building from designs
 
-Designs are attached in the chat. Screens must match them: layout, spacing, sizes, colours, type, radii, icons and copy.
+Designs come from the Figma file (https://www.figma.com/design/PmGdbP0TbimBp0FzxOQV3l/Untitled?node-id=117-7) or are attached in the chat. Screens must match them: layout, spacing, sizes, colours, type, radii, icons and copy.
 
 - Icons, fonts and brand images come from `assets/` or the chosen icon library, never recreated from a screenshot. If an asset is missing, use a marked placeholder and list it.
+- **Screens or features not in the design:** research first. Look at how good apps handle the same screen on https://mobbin.com/ and, for motion, https://60fps.design/. Then build a sample mockup (an artifact page) that uses this project's tokens and components, and wait for the user to approve it before writing any app code. Put the references used and the approved mockup's link in the plan.
 - UI plans describe the design (elements, states, tokens, assets) well enough to build without the image. In a new session, ask for the design to be attached again.
 - After building, run the app (development is on Windows, so use Android: `npx @expo/agent-cli smoke --android`), open the screenshot, compare it with the design, list every difference, fix and repeat. Say which values were estimated from an image.
 
@@ -81,7 +96,7 @@ prompts/               # feature plans (history)
 
 - The API base URL comes from `EXPO_PUBLIC_API_URL`. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
 - Money arrives from the API in integer minor units. Format it for display in one helper; never do money maths in floats.
-- Screens that load data handle loading (skeletons, not "Loading..." text), error and empty states.
+- Screens that load data handle loading, error and empty states as described in "Loading, empty and async states".
 - Every input screen works with the keyboard open on a small Android phone.
 - Whenever you need the user's input, use the question panel with two to four options, the recommended one first.
 
@@ -96,7 +111,7 @@ prompts/               # feature plans (history)
 
 The user makes every commit and creates every branch. Never run `git add`, `git commit`, `git push`, `git switch -c` or any other command that changes git history or branches.
 
-- Each major feature gets its own branch from the default branch (`master`), named `feature/<short-kebab-name>`; fixes use `fix/<name>`, chores `chore/<name>`. Propose the name in the plan.
+- Each major feature gets its own branch from the default branch (`main`), named `feature/<short-kebab-name>`; fixes use `fix/<name>`, chores `chore/<name>`. Propose the name in the plan.
 - Break every plan into steps that are each one commit. After each step, stop and give: the files changed, the checks that passed, and a suggested message in Conventional Commits form (`feat(lists): add create list screen`). Wait until the user says they've committed before starting the next step.
 
 ## How we build features
