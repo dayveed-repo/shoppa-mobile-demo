@@ -1,6 +1,6 @@
 # 03. Create a post
 
-Status: approved
+Status: done
 Branch: feature/create-post
 Date: 2026-12-28
 
@@ -82,6 +82,14 @@ Type check, `npm test`, Android bundle export; you check the flow on your iPhone
 
 ## Result
 
+Built 2026-12-28 in steps 1 to 8 on `feature/create-post`; every step was committed by the user.
+
+### Steps 1–2
+
+- Tabs from `expo-router/js-tabs` with a custom `MainTabBar`; Figma's "Acconut" label is "Account". Account took over the old placeholder Home (photo, name, phone spaced by `formatPhone`, Log out). Shop and Messages are empty-state placeholders.
+- Post tab: greeting by time of day, the five background shapes traced from Figma, the two chips Figma shows (Food Stuffs → "Grocery (food stuffs)", Electronic Devices → "Electronics"). The bell is decoration until notifications exist.
+- New tokens approved: `primary-deep` #2B1559, `primary-faint` #DDCFFD.
+
 ### Steps 6–7 (built 2026-12-28)
 
 - **Address:** `expo-location` ~58.0.24 (in Expo Go; `app.json` has the permission text for real builds). The sheet checks permission when it opens and only asks when the buyer taps "Use my current location"; if refused for good, it opens Settings. States: finding (loader), found (address from the phone's own geocoder, kept while the flow is open), off, couldn't find (tap to try again). "Add new address" searches the buyer's location and the 5 places by every typed word; no match shows the empty state. Copy fixes: "Add a delivery address", "This is where your order will be delivered.", search placeholder "Search street, area or city".
@@ -99,3 +107,24 @@ Type check, `npm test`, Android bundle export; you check the flow on your iPhone
 - **Address:** `create-post/address.tsx` is a placeholder (title, disabled field and Continue) so the instalments sheet has somewhere to go; step 6 replaces it.
 
 Filled in at close-out.
+
+### Fixes after iPhone tests
+
+- Instalments sheet: Skip looked almost round. `Pill` gained size `md` (44 px tall, at least 88 px wide, 16 px text) to match Figma's 88 × 44 button.
+- Success screen: the three next steps showed only their numbers. Their text used `flex-1` inside a centred column, which gave it zero width; it uses `shrink` now, with a test that guards it (rule added to AGENTS.md).
+
+### Step 8
+
+- AGENTS.md: tab and flow routing, `formatMoney`, photo picking and per-item upload, location rules, `retry: false` for creates the API can't recognise as repeats, regenerating typed routes, the new components and test mocks, and the planned Maestro flow for create post.
+
+### Checks at close
+
+- Type check passes; unit tests 297 of 297 (48 suites); the Android bundle builds (5 MB). Lint not run (`expo lint` would install ESLint first).
+- On the user's iPhone: the budget, instalments and success screens were checked during the build; the full flow against the backend (including a real Cloudinary item photo) is the user's to confirm.
+
+### Left for later
+
+- Listing posts and post details ("Go to my post" opens the Post tab until then).
+- An idempotency key on `POST /posts`, so the post can retry automatically.
+- Cleaning up item photos uploaded for posts never sent (backend).
+- Maestro flows once a device runner is set up.
