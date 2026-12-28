@@ -52,7 +52,7 @@ it('links to Log in', async () => {
   await renderAuthApp();
   await screen.findByText('Sign up to Shoppa');
   await fireEvent.press(screen.getByText('Log in'));
-  expect(await screen.findByText('Welcome back to Shoppa.')).toBeOnTheScreen();
+  expect(await screen.findByText('Log in to Shoppa')).toBeOnTheScreen();
   expect(screen).toHavePathname('/login');
 });
 
