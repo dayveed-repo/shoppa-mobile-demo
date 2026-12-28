@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-import { fetchMyPost, fetchMyPosts, postKeys, toCreatePostBody } from './post-api';
+import { fetchMyPost, fetchMyPosts, fetchPostOffers, postKeys, toCreatePostBody } from './post-api';
 import { emptyDraft, newItem } from './post-draft';
 
 const finished = {
@@ -62,4 +62,11 @@ it('keeps every post key under one root', () => {
   expect(postKeys.detail('p1').slice(0, 1)).toEqual(postKeys.all);
   expect(postKeys.myList('ALL')).not.toEqual(postKeys.myList('OPEN'));
   expect(postKeys.myList('OPEN').slice(0, 2)).toEqual(postKeys.mine);
+  expect(postKeys.offers('p1').slice(0, 3)).toEqual(postKeys.detail('p1'));
+});
+
+it('asks for a page of a post’s offers', async () => {
+  const request = jest.spyOn(api, 'request').mockResolvedValue({ offers: [] });
+  await fetchPostOffers({ postId: 'p1', page: 2 });
+  expect(request).toHaveBeenCalledWith({ path: '/me/posts/p1/offers?page=2&limit=20' });
 });

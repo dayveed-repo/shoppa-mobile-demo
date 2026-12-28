@@ -1,5 +1,5 @@
 // Test data shaped like the API's post responses.
-import type { MyPostsPage, Post, PostSummary } from '../src/features/post/post-api';
+import type { MyPostsPage, OffersPage, OfferSummary, Post, PostSummary } from '../src/features/post/post-api';
 
 export const photoUrl = 'https://res.cloudinary.com/demo/image/upload/shoppa/items/a.jpg';
 
@@ -43,4 +43,21 @@ export function fullPost(changes: Partial<Post> = {}): Post {
     createdAt: '2026-12-28T13:24:00.000Z',
     ...changes,
   };
+}
+
+export function offerSummary(id: string, changes: Partial<OfferSummary> = {}): OfferSummary {
+  return {
+    id,
+    priceAmount: 4_850_000,
+    currency: 'NGN',
+    status: 'PENDING',
+    createdAt: '2026-12-28T15:02:00.000Z',
+    conversationId: `c-${id}`,
+    shopper: { id: `u-${id}`, name: 'Adamu G.', avatarUrl: null },
+    ...changes,
+  };
+}
+
+export function offersPage(offers: OfferSummary[], changes: Partial<OffersPage> = {}): OffersPage {
+  return { offers, page: 1, limit: 20, total: offers.length, totalPages: offers.length ? 1 : 0, ...changes };
 }

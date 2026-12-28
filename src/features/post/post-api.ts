@@ -103,6 +103,8 @@ export const postKeys = {
   mine: ['posts', 'mine'] as const,
   myList: (filter: PostFilter) => ['posts', 'mine', filter] as const,
   detail: (id: string) => ['posts', 'detail', id] as const,
+  /** Under the post's own key, so refreshing a post can take its offers with it. */
+  offers: (id: string) => ['posts', 'detail', id, 'offers'] as const,
 };
 
 /** One page of the buyer's own posts (GET /me/posts), newest first. */
@@ -123,4 +125,42 @@ export function fetchMyPosts({
 /** One of the buyer's own posts in full (GET /me/posts/:id). */
 export function fetchMyPost(id: string) {
   return api.request<{ post: Post }>({ path: `/me/posts/${encodeURIComponent(id)}` }).then((res) => res.post);
+}
+
+export type OfferStatus = 'PENDING';
+
+/** One offer on the buyer's post (backend `toOfferSummary`). Price in the smallest unit. */
+export type OfferSummary = {
+  id: string;
+  priceAmount: number;
+  currency: Currency;
+  status: OfferStatus;
+  createdAt: string;
+  conversationId: string | null;
+  /** `name` is first name and last initial ("Adamu G."); the API never sends more. */
+  shopper: { id: string; name: string; avatarUrl: string | null };
+};
+
+export type OffersPage = {
+  offers: OfferSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export const OFFERS_PAGE_SIZE = 20;
+
+/** One page of the offers on the buyer's own post (GET /me/posts/:id/offers), newest first. */
+export function fetchPostOffers({
+  postId,
+  page,
+  limit = OFFERS_PAGE_SIZE,
+}: {
+  postId: string;
+  page: number;
+  limit?: number;
+}) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return api.request<OffersPage>({ path: `/me/posts/${encodeURIComponent(postId)}/offers?${query.toString()}` });
 }
