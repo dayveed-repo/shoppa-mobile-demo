@@ -32,6 +32,9 @@ export type CreatePostBody = {
   items: { name: string; imageUrl?: string }[];
 };
 
+/** Post statuses (backend PostStatus). Nothing sets COMPLETED yet. */
+export type PostStatus = 'OPEN' | 'COMPLETED';
+
 /** What the API returns. Amounts are in the currency's smallest unit (kobo). */
 export type Post = {
   id: string;
@@ -42,7 +45,7 @@ export type Post = {
   paymentType: PaymentType;
   instalments: { position: number; amount: number }[];
   deliveryAddress: string;
-  status: 'OPEN';
+  status: PostStatus;
   items: { id: string; name: string; imageUrl: string | null; position: number }[];
   createdAt: string;
 };
@@ -62,6 +65,60 @@ export function toCreatePostBody(draft: PostDraft): CreatePostBody {
   };
 }
 
+/** POST /posts answers `{ post }`. */
 export function createPost(body: CreatePostBody) {
-  return api.request<Post>({ method: 'POST', path: '/posts', body });
+  return api.request<{ post: Post }>({ method: 'POST', path: '/posts', body }).then((res) => res.post);
+}
+
+/** The My posts filter: a status, or every post. */
+export type PostFilter = PostStatus | 'ALL';
+
+/** One row of GET /me/posts (backend `toPostSummary`). Budget in the smallest unit. */
+export type PostSummary = {
+  id: string;
+  category: string;
+  budgetAmount: number;
+  currency: Currency;
+  paymentType: PaymentType;
+  deliveryAddress: string;
+  status: PostStatus;
+  itemCount: number;
+  createdAt: string;
+};
+
+export type MyPostsPage = {
+  posts: PostSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export const MY_POSTS_PAGE_SIZE = 20;
+
+/** Everything about posts is cached under ['posts'], so one invalidation refreshes it all. */
+export const postKeys = {
+  all: ['posts'] as const,
+  myList: (filter: PostFilter) => ['posts', 'mine', filter] as const,
+  detail: (id: string) => ['posts', 'detail', id] as const,
+};
+
+/** One page of the buyer's own posts (GET /me/posts), newest first. */
+export function fetchMyPosts({
+  filter,
+  page,
+  limit = MY_POSTS_PAGE_SIZE,
+}: {
+  filter: PostFilter;
+  page: number;
+  limit?: number;
+}) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (filter !== 'ALL') query.set('status', filter);
+  return api.request<MyPostsPage>({ path: `/me/posts?${query.toString()}` });
+}
+
+/** One of the buyer's own posts in full (GET /me/posts/:id). */
+export function fetchMyPost(id: string) {
+  return api.request<{ post: Post }>({ path: `/me/posts/${encodeURIComponent(id)}` }).then((res) => res.post);
 }

@@ -53,16 +53,17 @@ Defaults:
 ## Screens, API and design
 
 - **Routes:** `src/app/(app)/my-posts/_layout.tsx` (a stack beside the tabs), `my-posts/index.tsx` (list), `my-posts/[id].tsx` (details). Registered in `(app)/_layout.tsx` next to `create-post`.
-- **API** (`src/features/my-posts/my-posts-api.ts`): `fetchMyPosts({ status, page, limit })` → `GET /me/posts`, `fetchMyPost(id)` → `GET /me/posts/:id`. Types `PostSummary`, `MyPostsPage`, `PostStatus` (`OPEN` | `COMPLETED`); the details reuse `Post` from `post-api.ts`.
-- **Query keys:** `['my-posts', 'list', status ?? 'ALL']` (infinite), `['my-posts', 'detail', id]`. `createPost` success invalidates `['my-posts']` and seeds the new post's detail cache.
-- **Components:** `src/features/my-posts/components/PostRow.tsx`, `StatusChip.tsx`, `FilterTabs.tsx`, `PostSummaryCard.tsx` (C2 top), `FullListSheet.tsx` (C3); `src/features/my-posts/format-date.ts`.
+- **Code lives in `src/features/post/`** with the create-post code (one folder per resource, decided 2026-12-28).
+- **API** (`post-api.ts`): `fetchMyPosts({ filter, page, limit })` → `GET /me/posts`, `fetchMyPost(id)` → `GET /me/posts/:id`. Types `PostSummary`, `MyPostsPage`, `PostFilter`, `PostStatus` (`OPEN` | `COMPLETED`); the details use `Post`.
+- **Query keys** (`postKeys` in `post-api.ts`): `['posts', 'mine', filter]` (infinite), `['posts', 'detail', id]`. `createPost` success invalidates `['posts']` and seeds the new post's detail cache.
+- **Components:** `src/features/post/components/PostRow.tsx`, `StatusChip.tsx`, `FilterTabs.tsx`, `PostSummaryCard.tsx` (C2 top), `FullListSheet.tsx` (C3); `src/features/post/format-date.ts`.
 - **Backend dependency:** the backend steps for both routes must be running before the phone test.
 
 ## Steps
 
 Each step is one commit. Stop after each and wait for the user to commit.
 
-1. **Data layer.** Files: `my-posts-api.ts`, `format-date.ts`, `use-my-posts.ts` (infinite query, next page from `page < totalPages`, de-duplicated ids), `use-my-post.ts`, the invalidation in the review screen. Tests: date format, paging and de-duplication, query keys, invalidation after posting. Commit: `feat(posts): load my posts`
+1. **Data layer.** Files: `post-api.ts`, `format-date.ts`, `use-my-posts.ts` (infinite query, next page from `page < totalPages`, de-duplicated ids), `use-my-post.ts`, the invalidation in the review screen. Tests: date format, paging and de-duplication, query keys, invalidation after posting. Commit: `feat(posts): load my posts`
 2. **List and Post tab line.** Files: the `my-posts` stack layout and `index.tsx`, `PostRow`, `StatusChip`, `FilterTabs`, the Post tab line, `test/auth-app.tsx`. Tests: rows and truncation props, each filter and its empty state, next page on scroll, next page failed and Retry, first load error, pull to refresh, the Post tab line (hidden at 0, singular, link). Commit: `feat(posts): list my posts`
 3. **Details.** Files: `[id].tsx`, `PostSummaryCard`, `FullListSheet`, the success screen's "Go to my post". Tests: summary and text line, sheet contents and split, empty offers, 404 and error states, "Go to my post" opens the new post and Back reaches the Post tab. Commit: `feat(posts): show a post with its offers area`
 4. **Docs.** Files: `AGENTS.md` (My posts routes, query keys and invalidation, date format, status chips, filter tabs), this plan's Result. Commit: `docs(posts): record my posts rules`

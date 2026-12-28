@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -17,7 +17,7 @@ import {
   splitAmount,
   toMinorUnits,
 } from '@/features/post/money';
-import { createPost, toCreatePostBody } from '@/features/post/post-api';
+import { createPost, postKeys, toCreatePostBody } from '@/features/post/post-api';
 import { usePostDraft } from '@/features/post/post-draft';
 import { getErrorMessage, getFieldErrors } from '@/lib/errors';
 
@@ -27,6 +27,7 @@ const ITEM_PHOTO_FIELD = /^items\.(\d+)\.imageUrl$/;
 export default function ReviewStep() {
   const { draft, updateItem } = usePostDraft();
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   // No automatic retry: a post sent twice would be listed twice (the API has
   // no idempotency key yet). The buyer retries with the button.
   const mutation = useMutation({ mutationFn: createPost, retry: false });
@@ -38,7 +39,10 @@ export default function ReviewStep() {
   async function post() {
     setError(null);
     try {
-      await mutation.mutateAsync(toCreatePostBody(draft));
+      const created = await mutation.mutateAsync(toCreatePostBody(draft));
+      // The new post opens without a fetch; My posts and the Post tab line refetch.
+      queryClient.setQueryData(postKeys.detail(created.id), created);
+      void queryClient.invalidateQueries({ queryKey: postKeys.all });
       router.replace('/create-post/success');
     } catch (failure) {
       // A photo link the API refused: mark that item so Items shows Retry.

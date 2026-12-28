@@ -18,7 +18,7 @@ function draft(changes = {}) {
   };
 }
 
-const post = { id: 'p1' };
+const post = { post: { id: 'p1' } };
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -135,4 +135,18 @@ it('"Go to my post" returns to the Post tab', async () => {
   await fireEvent.press(await screen.findByTestId('go-to-post'));
   await waitFor(() => expect(screen.getByText('Post a request. Get your Shoppa.')).toBeOnTheScreen());
   expect(screen.queryByText('Posted successfully!')).toBeNull();
+});
+
+it('caches the new post and refreshes the post lists after posting', async () => {
+  stubApi({ '/posts': () => post, '/users/me': () => ({ user }) });
+  const { QueryClient } = jest.requireActual('@tanstack/react-query');
+  const invalidate = jest.spyOn(QueryClient.prototype, 'invalidateQueries');
+  const setData = jest.spyOn(QueryClient.prototype, 'setQueryData');
+
+  await openReview();
+  await fireEvent.press(screen.getByTestId('post-submit'));
+  await screen.findByText('Posted successfully!');
+
+  expect(setData).toHaveBeenCalledWith(['posts', 'detail', 'p1'], { id: 'p1' });
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['posts'] });
 });
