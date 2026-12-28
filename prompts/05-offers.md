@@ -1,6 +1,6 @@
 # 05. Offers on a post
 
-Status: approved
+Status: done
 Branch: feature/offers
 Date: 2026-12-28
 
@@ -69,4 +69,19 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Built 2026-12-28 on `feature/offers`, all three steps in one pass (the user asked for steps 1 to 3 together).
+
+**What changed**
+- Data: `fetchPostOffers`, `OfferSummary`, `OffersPage`, `postKeys.offers(id)` in `post-api.ts`; `usePostOffers`; `nextPageParam` now takes any page and `flattenPages` replaces the posts-only flattening (`flattenPosts` kept as a wrapper); `initialsOf` in `shopper.ts`.
+- Screen: `(app)/my-posts/[id].tsx` is one `FlatList` (summary card and "Offers (n)" as header, `OfferRow`s in a white card, paged footer). Offers loading, failed and empty states sit in the card under the post. Pull to refresh reloads post and offers; `useFocusEffect` reloads offers when the screen is shown again; the app's focus manager covers coming back to the front.
+- Components: `OfferRow`, `ShopperAvatar`. `Toast`/`useToast` take an optional `icon`; the bubble shows "Chat is coming soon" with the `message` icon.
+- Tests: fixtures `offerSummary`, `offersPage`; tests for the API path and key, the hook, initials, the row, the toast icon, and the screen (rows and count, bubble toast, next page, failed next page and Retry, first-load error with the post still shown, pull to refresh, refetch when shown again). Two older screen tests that open a post now stub its offers.
+- AGENTS.md: offers on the details screen, short names and avatars, chat and push not built, `flattenPages`, the offers key, test notes.
+
+**Checks at close**
+- Type check: pass. Unit tests: 341 of 341. Android bundle: builds (4.9 MB).
+- Lint: not run (same reason as earlier features).
+- Not yet seen on the user's iPhone; needs offers made in Postman (backend `prompts/04-offers.md`, Postman walk-through).
+
+**Later**
+- Opening a chat from the bubble; accepting an offer; push notifications (development build).
