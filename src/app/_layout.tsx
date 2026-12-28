@@ -6,6 +6,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
+import { SessionProvider } from '@/features/auth/session-provider';
 import { createQueryClient, listenToAppFocus } from '@/lib/query-client';
 import { fontFiles } from '@/theme/fonts';
 
@@ -31,7 +32,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <SessionProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

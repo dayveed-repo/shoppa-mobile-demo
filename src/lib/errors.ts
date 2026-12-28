@@ -33,8 +33,12 @@ export function isRetryableError(error: unknown): boolean {
   return error instanceof ApiError && error.status >= 500;
 }
 
-/** First field message from a NestJS validation response, if it's usable. */
-function firstValidationMessage(body: unknown): string | null {
+/**
+ * The API's own message, when it wrote one for people (Shoppa's backend
+ * does for 400, 401, 409 and 422: "This email address already has an
+ * account."). Short sentences only, so a stack trace never reaches the UI.
+ */
+export function serverMessage(body: unknown): string | null {
   if (!body || typeof body !== 'object' || !('message' in body)) return null;
   const { message } = body as { message: unknown };
   const first = Array.isArray(message) ? message[0] : message;
@@ -42,6 +46,19 @@ function firstValidationMessage(body: unknown): string | null {
   const text = first.trim();
   if (!text || text.length > 160) return null;
   return text.charAt(0).toUpperCase() + text.slice(1).replace(/\.?$/, '.');
+}
+
+/**
+ * Per-field messages from a 400 or 409 (`{ fields: { email: "..." } }`), so a
+ * form can show each one under its field.
+ */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError) || !error.body || typeof error.body !== 'object') return {};
+  const { fields } = error.body as { fields?: unknown };
+  if (!fields || typeof fields !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(fields).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  );
 }
 
 /** Maps any error to a short plain-language message for the UI. */
@@ -52,17 +69,17 @@ export function getErrorMessage(error: unknown): string {
 
   switch (error.status) {
     case 400:
-      return errorMessages.badRequest;
+      return serverMessage(error.body) ?? errorMessages.badRequest;
     case 401:
-      return errorMessages.unauthorized;
+      return serverMessage(error.body) ?? errorMessages.unauthorized;
     case 403:
       return errorMessages.forbidden;
     case 404:
       return errorMessages.notFound;
     case 409:
-      return errorMessages.conflict;
+      return serverMessage(error.body) ?? errorMessages.conflict;
     case 422:
-      return firstValidationMessage(error.body) ?? errorMessages.validation;
+      return serverMessage(error.body) ?? errorMessages.validation;
     case 429:
       return errorMessages.tooManyRequests;
     default:

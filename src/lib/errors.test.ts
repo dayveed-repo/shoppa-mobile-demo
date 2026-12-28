@@ -1,5 +1,5 @@
 import { ApiError } from './api-error';
-import { errorMessages, getErrorMessage, isRetryableError } from './errors';
+import { errorMessages, getErrorMessage, getFieldErrors, isRetryableError } from './errors';
 
 const timeout = Object.assign(new Error('signal timed out'), { name: 'TimeoutError' });
 const aborted = Object.assign(new Error('Aborted'), { name: 'AbortError' });
@@ -64,5 +64,26 @@ describe('isRetryableError', () => {
     ['unknown', new Error('bug'), false],
   ])('%s → %s', (_case, error, expected) => {
     expect(isRetryableError(error)).toBe(expected);
+  });
+});
+
+describe('server-written messages', () => {
+  it.each([
+    [400, { message: ['Enter a valid Nigerian phone number.'] }, 'Enter a valid Nigerian phone number.'],
+    [401, { message: 'Phone number or password is incorrect.' }, 'Phone number or password is incorrect.'],
+    [409, { message: 'This email address already has an account.' }, 'This email address already has an account.'],
+  ])('shows the API message for %i', (status, body, expected) => {
+    expect(getErrorMessage(new ApiError(status, body))).toBe(expected);
+  });
+
+  it('falls back when the message is missing or too long to be for people', () => {
+    expect(getErrorMessage(new ApiError(409, { message: 'x'.repeat(200) }))).toBe(errorMessages.conflict);
+    expect(getErrorMessage(new ApiError(400, {}))).toBe(errorMessages.badRequest);
+  });
+
+  it('reads per-field messages', () => {
+    const error = new ApiError(409, { fields: { email: 'This email address already has an account.', bad: 3 } });
+    expect(getFieldErrors(error)).toEqual({ email: 'This email address already has an account.' });
+    expect(getFieldErrors(new Error('x'))).toEqual({});
   });
 });

@@ -1,3 +1,10 @@
 // Reanimated 4 needs a native runtime; tests use a small mock instead
 // (test/reanimated-mock.js).
 jest.mock('react-native-reanimated', () => require('./test/reanimated-mock'));
+
+// Secure storage is native; tests use an in-memory stand-in
+// (test/secure-store-mock.js). Reset it with `__reset()` between tests.
+jest.mock('expo-secure-store', () => require('./test/secure-store-mock'));
+
+// Safe-area insets come from the native side; the library ships a Jest mock.
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
