@@ -35,6 +35,15 @@ it('closes from the close button and from a tap on the dim', async () => {
   expect(onClose).toHaveBeenCalledTimes(2);
 });
 
+it('can hide the close button when the sheet has its own action', async () => {
+  await render(
+    <BottomSheet visible onClose={() => {}} showClose={false}>
+      <Text>Instalments</Text>
+    </BottomSheet>,
+  );
+  expect(screen.queryByLabelText('Close')).toBeNull();
+});
+
 it('unmounts after it is hidden', async () => {
   const { rerender } = await render(
     <BottomSheet visible onClose={() => {}}>

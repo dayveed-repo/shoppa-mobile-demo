@@ -82,4 +82,13 @@ Type check, `npm test`, Android bundle export; you check the flow on your iPhone
 
 ## Result
 
+### Steps 3–5 (built 2026-12-28)
+
+- **Copy fixed from Figma** (user: correct spelling, mixed currencies, placeholders): "What category is your shopping list in?", "Select your category", "Select a category", "Popular categories", "Add item", "Add a note", "Enter your budget" (sentence case throughout); the blurred budget box's "N" is "₦" everywhere; placeholders are examples ("e.g. Tomatoes", "e.g. Please pick firm, ripe tomatoes.", "e.g. 50,000"). The mockup's rounded split (₦16,667) shows exact amounts (₦16,666.67, ₦16,666.67, ₦16,666.66), matching the API. For step 6: "Add a delivery address" (Figma "Ad"), "This is where your order will be delivered." (Figma "This where…").
+- **No new tokens.** The instalment choices use `rounded-lg` (14 px) for Figma's 12 px; the item thumbnail uses `rounded-sm` (6 px) for Figma's 5.7 px.
+- **New shared components:** `ProgressBar`, `SelectField`, `DashedButton`; `TextField` gained `multiline`, `prefix` and `hintTone`; `BottomSheet` gained `showClose`. Photo picking moved to `src/lib/pick-image.ts` (sign-up uses it through `pick-avatar.ts`).
+- **Items:** an empty list shows the shared empty state. Continue shows "Uploading photos…" while photos upload and is off while any failed ("Retry or remove the photos that didn't upload.").
+- **Note:** the field stops at 250 characters, so the counter turns red at 250 rather than showing an error.
+- **Address:** `create-post/address.tsx` is a placeholder (title, disabled field and Continue) so the instalments sheet has somewhere to go; step 6 replaces it.
+
 Filled in at close-out.

@@ -11,6 +11,12 @@ import AccountTab from '../src/app/(app)/(tabs)/account';
 import PostTab from '../src/app/(app)/(tabs)/index';
 import MessagesTab from '../src/app/(app)/(tabs)/messages';
 import ShopTab from '../src/app/(app)/(tabs)/shop';
+import CreatePostAddress from '../src/app/(app)/create-post/address';
+import CreatePostBudget from '../src/app/(app)/create-post/budget';
+import CreatePostCategory from '../src/app/(app)/create-post/category';
+import CreatePostItems from '../src/app/(app)/create-post/items';
+import CreatePostLayout, { unstable_settings as createPostSettings } from '../src/app/(app)/create-post/_layout';
+import CreatePostNote from '../src/app/(app)/create-post/note';
 import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
@@ -21,6 +27,7 @@ import { RootNavigator } from '../src/features/auth/RootNavigator';
 import { Stack } from 'expo-router';
 import { SessionProvider } from '../src/features/auth/session-provider';
 import { SignupDraftProvider, type SignupDraft } from '../src/features/auth/signup-draft';
+import { PostDraftProvider, type PostDraft } from '../src/features/post/post-draft';
 import { api, type ApiRequest } from '../src/lib/api';
 import { ApiError } from '../src/lib/api-error';
 import { resetTokenCacheForTests, saveTokens } from '../src/lib/session';
@@ -55,10 +62,12 @@ export const apiError = (status: number, message: string, fields?: Record<string
 type Options = {
   signedIn?: boolean;
   draft?: Partial<SignupDraft>;
+  /** Start the create-post flow with this draft instead of the Post tab's params. */
+  postDraft?: Partial<PostDraft>;
   initialUrl?: string;
 };
 
-export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' }: Options = {}) {
+export async function renderAuthApp({ signedIn = false, draft, postDraft, initialUrl = '/' }: Options = {}) {
   store.__reset();
   resetTokenCacheForTests();
   if (signedIn) {
@@ -85,6 +94,14 @@ export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' 
     );
   }
 
+  function PostDraftLayout() {
+    return (
+      <PostDraftProvider initial={postDraft}>
+        <Stack screenOptions={{ headerShown: false }} />
+      </PostDraftProvider>
+    );
+  }
+
   const screen = (name: string) => () => <Text>{name}</Text>;
 
   const result = await renderRouter(
@@ -97,6 +114,15 @@ export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' 
       '(app)/(tabs)/messages': MessagesTab,
       '(app)/(tabs)/account': AccountTab,
       '(app)/welcome': Welcome,
+      '(app)/create-post/_layout': {
+        default: postDraft ? PostDraftLayout : CreatePostLayout,
+        unstable_settings: createPostSettings,
+      },
+      '(app)/create-post/category': CreatePostCategory,
+      '(app)/create-post/items': CreatePostItems,
+      '(app)/create-post/note': CreatePostNote,
+      '(app)/create-post/budget': CreatePostBudget,
+      '(app)/create-post/address': CreatePostAddress,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,

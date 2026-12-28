@@ -19,6 +19,10 @@ export type TextFieldProps = Omit<TextInputProps, 'secureTextEntry' | 'style'> &
   label: string;
   /** Small grey note at the right end of the label row, e.g. "8+ characters". */
   hint?: string;
+  /** `danger` turns the hint red, e.g. a character counter at its limit. */
+  hintTone?: 'muted' | 'danger';
+  /** Grey box before the input, e.g. the currency sign "₦" (Figma budget field). */
+  prefix?: string;
   /** Plain-language error shown under the field. */
   error?: string | null;
   variant?: TextFieldVariant;
@@ -43,6 +47,8 @@ const inputStyle = {
 export function TextField({
   label,
   hint,
+  hintTone = 'muted',
+  prefix,
   error,
   variant = 'text',
   countryCode = '+234',
@@ -51,6 +57,7 @@ export function TextField({
   onFocus,
   onBlur,
   editable = true,
+  multiline,
   ref,
   ...inputProps
 }: TextFieldProps) {
@@ -66,7 +73,7 @@ export function TextField({
           {label}
         </Text>
         {hint ? (
-          <Text variant="caption" weight="medium" className="text-grey-200">
+          <Text variant="caption" weight="medium" className={hintTone === 'danger' ? 'text-danger' : 'text-grey-200'}>
             {hint}
           </Text>
         ) : null}
@@ -74,7 +81,9 @@ export function TextField({
 
       <View
         className={cn(
-          'h-14 flex-row items-center overflow-hidden rounded-lg border bg-grey-25',
+          // Multi-line (Figma note field): 88 px tall, text from the top.
+          multiline ? 'h-[88px] flex-row items-start' : 'h-14 flex-row items-center',
+          'overflow-hidden rounded-lg border bg-grey-25',
           error ? 'border-danger' : focused ? 'border-primary' : 'border-grey-25',
           !editable && 'opacity-60',
         )}
@@ -94,10 +103,19 @@ export function TextField({
           </Pressable>
         ) : null}
 
+        {prefix ? (
+          <View className="h-full w-[43px] items-center justify-center bg-grey-50">
+            <Text variant="body-sm" weight="semibold">
+              {prefix}
+            </Text>
+          </View>
+        ) : null}
+
         <TextInput
           ref={ref}
-          className="font-sans-medium h-full flex-1 px-4"
-          style={inputStyle}
+          className={cn('font-sans-medium h-full flex-1 px-4', multiline && 'py-3.5')}
+          style={multiline ? [inputStyle, { textAlignVertical: 'top' }] : inputStyle}
+          multiline={multiline}
           placeholderTextColor={colors['grey-200']}
           selectionColor={colors.primary}
           accessibilityLabel={label}

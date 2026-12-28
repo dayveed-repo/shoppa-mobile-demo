@@ -33,6 +33,17 @@ describe('TextField', () => {
     expect(screen.getByText('🇳🇬 +234')).toBeOnTheScreen();
   });
 
+  it('shows a prefix box such as the currency sign', async () => {
+    await render(<TextField label="Budget" prefix="₦" />);
+    expect(screen.getByText('₦')).toBeOnTheScreen();
+  });
+
+  it('grows to 88 px for multi-line text and can turn the hint red', async () => {
+    await render(<TextField label="Note" multiline hint="250/250" hintTone="danger" testID="note" />);
+    expect(screen.getByLabelText('Note').props.multiline).toBe(true);
+    expect(screen.getByText('250/250')).toHaveProp('className', expect.stringContaining('text-danger'));
+  });
+
   it('shows an error under the field', async () => {
     await render(<TextField label="Email" error="Enter a valid email address." />);
     expect(screen.getByText('Enter a valid email address.')).toBeOnTheScreen();

@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+
 import type { Category } from './categories';
 
 export type StartPostInput = {
@@ -7,11 +9,14 @@ export type StartPostInput = {
   firstItem?: string;
 };
 
-/**
- * Starts the create-post flow from the Post tab. The flow's screens arrive in
- * the next step (prompts/03-create-post.md, step 3); until then this records
- * nothing and goes nowhere.
- */
+/** Starts the create-post flow from the Post tab, on the category step. */
 export function useStartPost() {
-  return (_input: StartPostInput = {}) => undefined;
+  const router = useRouter();
+  return (input: StartPostInput = {}) => {
+    const params: Record<string, string> = {};
+    if (input.category) params.category = input.category;
+    const item = input.firstItem?.trim();
+    if (item) params.item = item;
+    router.push({ pathname: '/create-post/category', params });
+  };
 }

@@ -20,6 +20,8 @@ export type BottomSheetProps = {
   /** Sheet height as a share of the screen. Figma's code sheet: 0.71. */
   heightRatio?: number;
   closeLabel?: string;
+  /** Hide the round close button when the sheet has its own header action (Figma "Instalments"). */
+  showClose?: boolean;
   testID?: string;
 };
 
@@ -37,6 +39,7 @@ export function BottomSheet({
   overlay,
   heightRatio = 0.71,
   closeLabel = 'Close',
+  showClose = true,
   testID,
 }: BottomSheetProps) {
   const { height } = useWindowDimensions();
@@ -84,9 +87,11 @@ export function BottomSheet({
           style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * heightRatio }, sheetStyle]}
           className="bg-white"
         >
-          <View className="absolute right-5 top-5 z-10">
-            <IconButton icon="close" accessibilityLabel={closeLabel} onPress={onClose} />
-          </View>
+          {showClose ? (
+            <View className="absolute right-5 top-5 z-10">
+              <IconButton icon="close" accessibilityLabel={closeLabel} onPress={onClose} />
+            </View>
+          ) : null}
           <View className="flex-1 px-5 pt-[31px]">{children}</View>
         </Animated.View>
 
