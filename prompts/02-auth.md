@@ -99,4 +99,8 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Filled in at close-out. Notes so far:
+
+- New tokens approved 2026-12-28: `overlay` #0B0120 at 28% (sheet dim; Figma's 4px blur left out, it needs expo-blur), `danger-border` #FFB8B7 (wrong-code box outline), `md` radius 10px (code boxes). "Add image" uses the existing `info` blue instead of Figma's #63ACFB (user's choice). `display-sm` text style = Clash Grotesk at the heading size (existing tokens) for the code sheet title.
+- Step 1 (2026-12-28): `src/lib/api.ts`, `src/lib/session.ts`, `src/lib/config.ts`, `src/features/auth/` (rules, API functions, types, `SessionProvider`). The session status comes from stored tokens only; the user loads through TanStack Query (`ME_QUERY_KEY`), so being offline at launch never signs anyone out, and a refresh that fails for lack of network keeps the session. `getErrorMessage` now shows the API's own message for 400, 401, 409 and 422, and `getFieldErrors` reads per-field messages. Found and fixed while testing: the client captured `fetch` once at start-up; it now looks it up per request.
+- Step 2 (2026-12-28): `ProgressSteps`, `OtpInput`, `Toast` + `useToast`, `BottomSheet`, `AvatarPicker`, `TextField` hint at the right of the label. Toasts are placed by the screen (inside a sheet's `overlay` when a sheet is open) instead of a global provider, because a sheet is a native modal that covers anything outside it. Found while testing: marking only the sheet as the modal view hid the toast from VoiceOver; the sheet and its overlay now share one accessible container. `AvatarPicker` only shows the photo; choosing, cropping and the type check come with the profile screen (step 5).

@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 /** Type styles from the Figma file (see src/theme/tokens.ts). */
 export type TextVariant =
   | 'display'
+  | 'display-sm'
   | 'title'
   | 'heading'
   | 'body-lg'
@@ -12,11 +13,13 @@ export type TextVariant =
   | 'body-sm'
   | 'caption';
 
-/** Onest weights. Display and title always use Clash Grotesk Semibold. */
+/** Onest weights. Display, display-sm and title always use Clash Grotesk Semibold. */
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
 const variantClass: Record<TextVariant, string> = {
   display: 'font-display text-display',
+  // Clash Grotesk at the heading size: the code sheet title in Figma.
+  'display-sm': 'font-display text-heading',
   title: 'font-display text-title',
   heading: 'text-heading',
   'body-lg': 'text-body-lg',
@@ -27,6 +30,7 @@ const variantClass: Record<TextVariant, string> = {
 
 const defaultWeight: Record<TextVariant, TextWeight | null> = {
   display: null,
+  'display-sm': null,
   title: null,
   heading: 'bold',
   'body-lg': 'semibold',

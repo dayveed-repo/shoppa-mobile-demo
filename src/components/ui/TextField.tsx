@@ -17,7 +17,7 @@ export type TextFieldVariant = 'text' | 'password' | 'phone';
 
 export type TextFieldProps = Omit<TextInputProps, 'secureTextEntry' | 'style'> & {
   label: string;
-  /** Small grey note next to the label, e.g. "8+ characters". */
+  /** Small grey note at the right end of the label row, e.g. "8+ characters". */
   hint?: string;
   /** Plain-language error shown under the field. */
   error?: string | null;
@@ -61,12 +61,12 @@ export function TextField({
 
   return (
     <View className="gap-1.5 self-stretch">
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center justify-between gap-1.5">
         <Text variant="body-sm" weight="semibold">
           {label}
         </Text>
         {hint ? (
-          <Text variant="caption" className="text-grey-200">
+          <Text variant="caption" weight="medium" className="text-grey-200">
             {hint}
           </Text>
         ) : null}

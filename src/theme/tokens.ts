@@ -25,7 +25,11 @@ export const colors = {
   success: '#00CC2C',
   danger: '#E63047',
   'danger-soft': '#FDECEE',
+  /** Wrong-code outline on the code boxes (approved 2026-12-28). */
+  'danger-border': '#FFB8B7',
   info: '#2189F9',
+  /** Dim behind bottom sheets: #0B0120 at 28% (approved 2026-12-28). */
+  overlay: '#0B012047',
 } as const;
 
 /**
@@ -60,6 +64,8 @@ export const fontSize: Record<string, FontSize> = {
 export const borderRadius = {
   none: '0px',
   sm: '6px',
+  /** Code boxes (approved 2026-12-28). */
+  md: '10px',
   lg: '14px',
   xl: '16px',
   full: '9999px',

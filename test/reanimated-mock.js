@@ -43,7 +43,11 @@ module.exports = {
   useAnimatedProps: (factory) => factory(),
   useDerivedValue: (factory) => ({ value: factory() }),
   useReducedMotion: () => reducedMotion,
-  withTiming: passThrough,
+  // Ends at once; runs the finished callback like a completed animation.
+  withTiming: (value, _config, callback) => {
+    if (callback) callback(true);
+    return value;
+  },
   withSpring: passThrough,
   withDelay: (_delay, value) => value,
   withRepeat: passThrough,

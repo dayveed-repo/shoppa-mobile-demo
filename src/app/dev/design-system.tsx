@@ -1,8 +1,10 @@
 import { Redirect } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Image as RNImage, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AvatarPicker } from '@/components/ui/AvatarPicker';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 import { BrandLoader } from '@/components/ui/BrandLoader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -10,12 +12,18 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { icons, type IconName } from '@/components/ui/icons.generated';
+import { OtpInput } from '@/components/ui/OtpInput';
 import { Pill } from '@/components/ui/Pill';
+import { ProgressSteps } from '@/components/ui/ProgressSteps';
 import { Text, type TextVariant } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
+import { Toast, useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api-error';
 import { getErrorMessage } from '@/lib/errors';
 import { colors } from '@/theme/tokens';
+
+// Any bundled picture stands in for a chosen profile photo.
+const samplePhoto: string = RNImage.resolveAssetSource(require('@/assets/images/icon.png'))?.uri ?? 'icon.png';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,6 +51,7 @@ function OnPurple({ children }: { children: ReactNode }) {
 
 const typeSamples: { variant: TextVariant; label: string }[] = [
   { variant: 'display', label: 'Display 24 · Clash Grotesk' },
+  { variant: 'display-sm', label: 'Display small 20 · Clash Grotesk' },
   { variant: 'title', label: 'Title 18 · Clash Grotesk' },
   { variant: 'heading', label: 'Heading 20 · Onest Bold' },
   { variant: 'body-lg', label: 'Body large 18 · SemiBold' },
@@ -55,6 +64,12 @@ function Preview() {
   const [payError, setPayError] = useState<string | null>(null);
   const [loaderKey, setLoaderKey] = useState(0);
   const [failNext, setFailNext] = useState(true);
+  const [code, setCode] = useState('');
+  const [sheetCode, setSheetCode] = useState('');
+  const [hasPhoto, setHasPhoto] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const page = useToast();
+  const sheet = useToast();
 
   const payThatFails = async () => {
     setPayError(null);
@@ -171,6 +186,23 @@ function Preview() {
           <TextField label="Email" placeholder="enter email" error="Enter a valid email address." />
         </Section>
 
+        <Section title="Sign-up pieces">
+          <ProgressSteps current={1} />
+          <ProgressSteps current={2} />
+          <ProgressSteps current={3} />
+          <OtpInput value={code} onChange={setCode} />
+          <OtpInput value="647239" onChange={() => undefined} error />
+          <View className="flex-row justify-around">
+            <AvatarPicker uri={hasPhoto ? samplePhoto : null} onPress={() => setHasPhoto((v) => !v)} />
+            <AvatarPicker uri={samplePhoto} onPress={() => setHasPhoto((v) => !v)} />
+          </View>
+          <View className="flex-row flex-wrap gap-3">
+            <Pill label="Show error toast" variant="outline" onPress={() => page.show('Incorrect Code')} />
+            <Pill label="Show info toast" variant="outline" onPress={() => page.show('Code sent', 'info')} />
+            <Pill label="Open code sheet" onPress={() => setSheetOpen(true)} />
+          </View>
+        </Section>
+
         <Section title="Brand loader">
           <View className="h-56 rounded-xl border border-grey-50">
             <BrandLoader key={loaderKey} message="Loading your lists…" />
@@ -208,6 +240,34 @@ function Preview() {
           </View>
         </Section>
       </ScrollView>
+
+      <Toast {...page.toast} />
+
+      <BottomSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        overlay={<Toast {...sheet.toast} />}
+      >
+        <View className="gap-[35px]">
+          <View className="gap-1">
+            <Text variant="display-sm">
+              Verify your Phone Number
+            </Text>
+            <Text variant="body-sm" className="text-grey-200">
+              Enter the OTP we sent to your phone number
+            </Text>
+          </View>
+          <OtpInput
+            value={sheetCode}
+            onChange={setSheetCode}
+            error={sheetCode.length === 6 && sheetCode !== '123456'}
+            onComplete={(value) => {
+              if (value !== '123456') sheet.show('Incorrect Code');
+            }}
+            autoFocus
+          />
+        </View>
+      </BottomSheet>
     </SafeAreaView>
   );
 }

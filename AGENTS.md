@@ -55,10 +55,10 @@ The theme and tokens set in this project are the only source of colours, type, s
 - **IMPORTANT: new tokens need approval.** If a design needs a value with no token, list it in the plan as a proposed token (name, value, where used) and wait for the user to approve it before adding it. Don't approximate with the nearest token silently: say so.
 - Reusable UI (buttons, inputs, cards, list rows, empty and error states) lives in `src/components/ui/` and is built once from tokens. Screens compose these instead of restyling.
 - **Tokens** live in `src/theme/tokens.ts` (read by `tailwind.config.js`; JS such as Reanimated or SVG fills imports the same file). Tailwind's default colours, font sizes and radii are removed; its 4 px spacing scale stays. Screen side padding is `px-5`.
-  - Colours: `primary` `primary-soft` `primary-muted`, `ink` `ink-strong`, `grey-400` `grey-300` `grey-200` `grey-150` `grey-100` `grey-50` `grey-25`, `white` `black`, `success` `danger` `danger-soft` `info`. Disabled primary is `bg-primary/40`.
-  - Type: `text-display` and `text-title` (Clash Grotesk), `text-heading` `text-body-lg` `text-body` `text-body-sm` `text-caption` (Onest). Fonts are one family per weight: `font-display`, `font-sans`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (never `font-semibold`). Prefer `<Text variant weight>`.
-  - Radii: `rounded-full` (buttons, pills), `rounded-xl` 16 (cards), `rounded-lg` 14 (fields), `rounded-sm` 6 (thumbnails). Motion: `motion.fast` 150 ms, `motion.loop` 1400 ms.
-- **Components** (`src/components/ui/`): `Text`, `Icon` (names from `assets/icons`, `npm run icons` after adding one), `Button` (`primary` `white` `glass` `soft`), `Pill` (`soft` `solid` `outline`), `IconButton`, `TextField` (`text` `password` `phone`), `InlineLoader`, `InlineError`, `BrandLoader`, `EmptyState`, `ErrorState`. See them all on a device at `/dev/design-system` (dev builds only).
+  - Colours: `primary` `primary-soft` `primary-muted`, `ink` `ink-strong`, `grey-400` `grey-300` `grey-200` `grey-150` `grey-100` `grey-50` `grey-25`, `white` `black`, `success` `danger` `danger-soft` `danger-border` `info`, `overlay` (sheet dim, see-through). Disabled primary is `bg-primary/40`.
+  - Type: `text-display`, `text-title` and `<Text variant="display-sm">` (Clash Grotesk at the heading size), `text-heading` `text-body-lg` `text-body` `text-body-sm` `text-caption` (Onest). Fonts are one family per weight: `font-display`, `font-sans`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (never `font-semibold`). Prefer `<Text variant weight>`.
+  - Radii: `rounded-full` (buttons, pills), `rounded-xl` 16 (cards), `rounded-lg` 14 (fields), `rounded-md` 10 (code boxes), `rounded-sm` 6 (thumbnails). Motion: `motion.fast` 150 ms, `motion.loop` 1400 ms.
+- **Components** (`src/components/ui/`): `Text`, `Icon` (names from `assets/icons`, `npm run icons` after adding one), `Button` (`primary` `white` `glass` `soft`), `Pill` (`soft` `solid` `outline`), `IconButton`, `TextField` (`text` `password` `phone`), `InlineLoader`, `InlineError`, `BrandLoader`, `EmptyState`, `ErrorState`, `ProgressSteps`, `OtpInput`, `Toast` + `useToast`, `BottomSheet`, `AvatarPicker`. A sheet covers everything outside it, so a toast shown while a sheet is open goes in the sheet's `overlay`. See them all on a device at `/dev/design-system` (dev builds only).
 - Shared components that fill space use `grow`, not `flex-1`: `flex-1` starts at zero height and collapses inside a card or scroll view.
 
 ## Loading, empty and async states
@@ -72,7 +72,7 @@ Every screen and action uses the shared components below, so the whole app feels
   - While it runs, the button shows a loading indicator in place of its label and states what is happening where useful ("Paying…").
   - It cannot be pressed again until it finishes: disabled while pending, and the handler ignores presses while pending. Payments and wallet actions also send an idempotency key so a retried request can't charge twice.
   - On failure, network errors, timeouts and 5xx retry automatically (`src/lib/query-client.ts`: 2 retries, 1 s then 2 s); 4xx never retry. API calls throw `ApiError` (`src/lib/api-error.ts`) for non-2xx responses.
-  - When it still fails, show `getErrorMessage(error)` (`src/lib/errors.ts`) under the control, with a way to try again. Never fail silently or show raw error text. Add new cases to `errors.ts`, not to screens.
+  - When it still fails, show `getErrorMessage(error)` (`src/lib/errors.ts`) under the control, with a way to try again. It uses the API's own message for 400, 401, 409 and 422 (the backend writes them for people); `getFieldErrors(error)` gives per-field messages for forms. Never fail silently or show raw error text. Add new cases to `errors.ts`, not to screens.
 - Unit test the shared pieces: the button's pending and no-double-press behaviour, and the error-message mapping.
 
 ## Building from designs
@@ -100,7 +100,9 @@ prompts/               # feature plans (history)
 
 ## Rules
 
-- The API base URL comes from `EXPO_PUBLIC_API_URL`. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
+- Call the API only through `api.request` (`src/lib/api.ts`): it adds the access token, throws `ApiError`, and on a 401 refreshes the token pair once and retries; if refresh is refused it clears the session and the app returns to Log in. Feature API functions live in `src/features/<feature>/` (auth: `auth-api.ts`).
+- Tokens live only in secure storage (`src/lib/session.ts`, expo-secure-store), never AsyncStorage. `useSession()` gives `status`, `signIn`, `signOut`; the signed-in user is the `ME_QUERY_KEY` query.
+- The API base URL comes from `EXPO_PUBLIC_API_URL` (set it in `.env.local`); in development without it, the app uses the Metro computer's address on port 3000. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
 - Money arrives from the API in integer minor units. Format it for display in one helper; never do money maths in floats.
 - Screens that load data handle loading, error and empty states as described in "Loading, empty and async states".
 - Every input screen works with the keyboard open on a small Android phone.
@@ -111,6 +113,7 @@ prompts/               # feature plans (history)
 - Unit tests (`jest-expo` + `@testing-library/react-native`) sit beside the code as `*.test.ts(x)`, except screens: Expo Router turns every file in `src/app/` into a route, so screen tests go in `src/__tests__/app/` mirroring the route path. Run them with `npm test`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
 - End-to-end tests are Maestro flows in `.maestro/`, only for the critical flows agreed with the user, listed here once agreed:
   - _None agreed yet._
+- `render`, `fireEvent` and `rerender` from Testing Library are async here: always `await` them. `jest.setup.js` mocks Reanimated, secure storage (`__reset()` between tests) and safe-area insets.
 - Never mark a check passed without running it.
 
 ## Git and commits
