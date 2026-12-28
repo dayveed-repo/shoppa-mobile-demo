@@ -1,6 +1,6 @@
 # 04. My posts: list and details
 
-Status: approved
+Status: done
 Branch: feature/my-posts
 Date: 2026-12-28
 
@@ -80,4 +80,20 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Closed 2026-12-28 on `feature/my-posts`.
+
+1. **Data layer** (commit `58db92d`): `fetchMyPosts`, `fetchMyPost`, `PostSummary`, `MyPostsPage`, `PostFilter` and `postKeys` in `post-api.ts`; `use-my-posts.ts` (`nextPageParam`, `flattenPosts`), `use-my-post.ts`, `format-date.ts`. Posting seeds the new post's detail and refreshes the lists.
+2. and 3. **List, Post tab line and details** (one commit, `51bcea6`, because the test helper loads both routes and the success screen links into details): `(app)/my-posts/_layout`, `index`, `[id]`; `StatusChip`, `FilterTabs`, `BagBadge`, `PostRow`, `MyPostsLink`, `PostSummaryCard`, `FullDetailsSheet`; "Go to my post" leaves the flow for the Post tab and opens the new post.
+4. **Docs**: AGENTS.md rules (resource folders, `postKeys` and what to invalidate, paged lists, post dates, status chips and filters, `/me/posts`, the planned Maestro flow, test fixtures); this Result.
+
+Differences from the plan:
+
+- **Folder:** the plan put the code in `features/my-posts/`. At the user's request it was folded into `features/post/` before the first commit (one folder per resource); the plan's paths were updated.
+- **Query keys:** `['posts', 'mine', filter]` and `['posts', 'detail', id]` instead of `['my-posts', …]`. Posting invalidates only `['posts', 'mine']`: invalidating all of `['posts']` made the just-seeded detail reload.
+- **Dates:** built by hand instead of `Intl.DateTimeFormat`, so the text is the same on every device.
+- **`createPost`** now unwraps the API's `{ post }` answer. The app had typed it as the post itself; nothing read it until "Go to my post".
+- **Post tab line:** under the category chips, the whole line is one link.
+
+Checks at close: type check, 324 unit tests (27 new) and the Android bundle (4.8 MB) pass. Lint not run (`expo lint` would install ESLint). Not yet seen on the user's iPhone.
+
+Left for later: real offers on the details, marking a post completed, editing or deleting a post, the shopper's view, and the Maestro flow above.
