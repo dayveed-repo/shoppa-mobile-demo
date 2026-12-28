@@ -11,6 +11,8 @@ export const errorMessages = {
   conflict: 'This changed while you were on it. Refresh and try again.',
   validation: 'Some details need fixing. Check the form and try again.',
   tooManyRequests: 'Too many attempts. Wait a moment and try again.',
+  tooLarge: "That's too large to upload. Choose a smaller file and try again.",
+  unavailable: "We can't do that right now. Please try again in a moment.",
   server: 'Something went wrong on our side. Please try again.',
   unknown: 'Something went wrong. Please try again.',
 } as const;
@@ -61,11 +63,24 @@ export function getFieldErrors(error: unknown): Record<string, string> {
   );
 }
 
+/**
+ * In development, print errors the app has no specific message for, so the
+ * real cause shows in the Metro terminal instead of only "Something went wrong".
+ */
+function reportUnexpected(error: unknown) {
+  if (__DEV__ && process.env.NODE_ENV !== 'test') {
+    console.warn('[getErrorMessage] no specific message for this error:', error);
+  }
+}
+
 /** Maps any error to a short plain-language message for the UI. */
 export function getErrorMessage(error: unknown): string {
   if (isNetworkError(error)) return errorMessages.offline;
   if (isTimeoutError(error)) return errorMessages.timeout;
-  if (!(error instanceof ApiError)) return errorMessages.unknown;
+  if (!(error instanceof ApiError)) {
+    reportUnexpected(error);
+    return errorMessages.unknown;
+  }
 
   switch (error.status) {
     case 400:
@@ -80,9 +95,17 @@ export function getErrorMessage(error: unknown): string {
       return serverMessage(error.body) ?? errorMessages.conflict;
     case 422:
       return serverMessage(error.body) ?? errorMessages.validation;
+    case 413:
+      return errorMessages.tooLarge;
     case 429:
       return errorMessages.tooManyRequests;
+    case 503:
+      // Shoppa's API writes its 503s for people ("We couldn't upload your photo…").
+      return serverMessage(error.body)?.replace(/^service unavailable\.?$/i, '') || errorMessages.unavailable;
     default:
-      return error.status >= 500 ? errorMessages.server : errorMessages.unknown;
+      if (error.status >= 500) return errorMessages.server;
+      // Any other 4xx: the API's own sentence if it wrote one.
+      reportUnexpected(error);
+      return serverMessage(error.body) ?? errorMessages.unknown;
   }
 }

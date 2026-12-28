@@ -1,6 +1,7 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { colors } from '@/theme/tokens';
 
 /** Type styles from the Figma file (see src/theme/tokens.ts). */
 export type TextVariant =
@@ -54,13 +55,23 @@ export type TextProps = RNTextProps & {
   className?: string;
 };
 
+const colorClasses = new Set(Object.keys(colors).map((name) => `text-${name}`));
+
+/** True when the classes already set a text colour token (`text-info`, `text-grey-300/50`). */
+export function hasTextColor(className?: string): boolean {
+  return Boolean(className?.split(/\s+/).some((c) => colorClasses.has(c.split('/')[0])));
+}
+
 export function Text({ variant = 'body', weight, className, ...props }: TextProps) {
   const fixedFont = defaultWeight[variant] === null;
   const resolvedWeight = weight ?? defaultWeight[variant];
   return (
     <RNText
       className={cn(
-        'text-ink',
+        // Only when no colour is passed: NativeWind orders colour rules
+        // alphabetically, so `text-ink` would beat `text-danger`, `text-grey-*`
+        // and `text-info` whatever order they're written in.
+        !hasTextColor(className) && 'text-ink',
         variantClass[variant],
         !fixedFont && resolvedWeight ? weightClass[resolvedWeight] : null,
         className,

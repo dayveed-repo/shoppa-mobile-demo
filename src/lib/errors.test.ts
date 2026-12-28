@@ -16,7 +16,9 @@ describe('getErrorMessage', () => {
     ['409', new ApiError(409), errorMessages.conflict],
     ['429', new ApiError(429), errorMessages.tooManyRequests],
     ['500', new ApiError(500), errorMessages.server],
-    ['503', new ApiError(503), errorMessages.server],
+    ['413 (file over the upload limit)', new ApiError(413, { statusCode: 413, message: 'File too large' }), errorMessages.tooLarge],
+    ['503 with no message', new ApiError(503), errorMessages.unavailable],
+    ['503 with only Nest\'s default text', new ApiError(503, { statusCode: 503, message: 'Service Unavailable' }), errorMessages.unavailable],
     ['other 4xx', new ApiError(418), errorMessages.unknown],
     ['plain Error', new Error('Cannot read properties of undefined'), errorMessages.unknown],
     ['non-error value', 'boom', errorMessages.unknown],
@@ -87,3 +89,18 @@ describe('server-written messages', () => {
     expect(getFieldErrors(new Error('x'))).toEqual({});
   });
 });
+
+describe('messages for less common answers', () => {
+  it("shows the API's own sentence on a 503 (e.g. a failed photo upload)", () => {
+    const error = new ApiError(503, { statusCode: 503, message: "We couldn't upload your photo. Please try again." });
+    expect(getErrorMessage(error)).toBe("We couldn't upload your photo. Please try again.");
+  });
+
+  it("shows the API's own sentence on any other 4xx, or the general fallback", () => {
+    expect(getErrorMessage(new ApiError(415, { statusCode: 415, message: 'Choose a PNG or JPEG image.' }))).toBe(
+      'Choose a PNG or JPEG image.',
+    );
+    expect(getErrorMessage(new ApiError(418))).toBe(errorMessages.unknown);
+  });
+});
+

@@ -28,6 +28,8 @@ export const colors = {
   /** Wrong-code outline on the code boxes (approved 2026-12-28). */
   'danger-border': '#FFB8B7',
   info: '#2189F9',
+  /** "Add image" / "Change image" under the profile photo, as in Figma (approved 2026-12-28). */
+  link: '#63ACFB',
   /** Dim behind bottom sheets: #0B0120 at 28% (approved 2026-12-28). */
   overlay: '#0B012047',
 } as const;

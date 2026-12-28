@@ -32,7 +32,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * on a device. Production builds redirect home.
  */
 export default function DesignSystemPreview() {
-  if (!__DEV__) return <Redirect href="/(app)/index" />;
+  if (!__DEV__) return <Redirect href="/" />;
   return <Preview />;
 }
 

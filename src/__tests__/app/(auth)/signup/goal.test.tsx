@@ -112,7 +112,7 @@ it('shows other failures under the button, and Continue retries', async () => {
   stubApi({
     '/auth/register': () => {
       calls += 1;
-      if (calls === 1) throw apiError(503, 'Service unavailable');
+      if (calls === 1) throw apiError(500, 'Internal server error');
       return auth;
     },
   });

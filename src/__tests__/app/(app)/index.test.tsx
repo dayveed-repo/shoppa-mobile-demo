@@ -21,7 +21,7 @@ it('shows their photo when they have one', async () => {
 it('offers a retry when the account fails to load', async () => {
   stubApi({
     '/users/me': () => {
-      throw apiError(503, 'Service unavailable');
+      throw apiError(500, 'Internal server error');
     },
   });
   await renderAuthApp({ signedIn: true });
