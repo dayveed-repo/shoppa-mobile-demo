@@ -102,8 +102,9 @@ prompts/               # feature plans (history)
 ## Rules
 
 - Call the API only through `api.request` (`src/lib/api.ts`): it adds the access token, throws `ApiError`, and on a 401 refreshes the token pair once and retries; if refresh is refused it clears the session and the app returns to Log in. Feature API functions live in `src/features/<feature>/` (auth: `auth-api.ts`).
-- Tokens live only in secure storage (`src/lib/session.ts`, expo-secure-store), never AsyncStorage. `useSession()` gives `status`, `signIn`, `signOut`; the signed-in user is the `ME_QUERY_KEY` query.
-- The API base URL comes from `EXPO_PUBLIC_API_URL` (set it in `.env.local`); in development without it, the app uses the Metro computer's address on port 3000. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
+- Tokens live only in secure storage (`src/lib/session.ts`, expo-secure-store), never AsyncStorage. `useSession()` gives `status`, `signIn`, `signOut`, `endedMessage`, `isNewAccount`; the signed-in user is the `ME_QUERY_KEY` query.
+- Routing is guarded, never checked per screen: `src/features/auth/RootNavigator.tsx` opens `(app)` when signed in and `(auth)` when signed out (`Stack.Protected`). Inside them, `(app)` shows only Welcome while `isNewAccount` is set, and `(auth)` keeps sign-up closed while `endedMessage` is set, so an ended session lands on Log in. New signed-in screens go in `(app)`; never navigate across the guard by hand (sign in or out and let it move).
+- The API base URL comes from `EXPO_PUBLIC_API_URL` (set it in `.env`, which is gitignored); in development without it, the app uses the Metro computer's address on port 3000. Anything `EXPO_PUBLIC_` is bundled into the app, so no secrets there or anywhere in the app. Never commit `.env`; keep names without values in `.env.example`.
 - Money arrives from the API in integer minor units. Format it for display in one helper; never do money maths in floats.
 - Screens that load data handle loading, error and empty states as described in "Loading, empty and async states".
 - Every input screen works with the keyboard open on a small Android phone.
@@ -113,8 +114,8 @@ prompts/               # feature plans (history)
 
 - Unit tests (`jest-expo` + `@testing-library/react-native`) sit beside the code as `*.test.ts(x)`, except screens: Expo Router turns every file in `src/app/` into a route, so screen tests go in `src/__tests__/app/` mirroring the route path. Run them with `npm test`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
 - End-to-end tests are Maestro flows in `.maestro/`, only for the critical flows agreed with the user, listed here once agreed:
-  - _None agreed yet._
-- `render`, `fireEvent` and `rerender` from Testing Library are async here: always `await` them. Screen tests that need routing use `test/auth-app.tsx` (`renderAuthApp`, `stubApi`): the real auth routes and guard in Expo Router's test renderer, with `api.request` stubbed by path. `jest.setup.js` mocks Reanimated, secure storage (`__reset()` between tests), safe-area insets and keyboard-controller.
+  - _None agreed yet._ Planned for when a device runner is set up: sign-up (phone, code, profile, goal) to Welcome, then Home; and log out then log in.
+- `render`, `fireEvent` and `rerender` from Testing Library are async here: always `await` them. Screen tests that need routing use `test/auth-app.tsx` (`renderAuthApp`, `stubApi`): the real auth routes and guard in Expo Router's test renderer, with `api.request` stubbed by path (or `globalThis.fetch`, with `EXPO_PUBLIC_API_URL` set, to run the real client). After a guard redirect the test router's pathname can lag, so assert what is on screen. `jest.setup.js` mocks Reanimated, secure storage (`__reset()` between tests), safe-area insets and keyboard-controller.
 - Never mark a check passed without running it.
 
 ## Git and commits

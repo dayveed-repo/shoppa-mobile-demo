@@ -1,6 +1,6 @@
 # 02. Authentication
 
-Status: approved
+Status: done
 Branch: feature/auth
 Date: 2026-12-27
 
@@ -118,4 +118,8 @@ Filled in at close-out. Notes so far:
   - Goal title follows Figma: "What is your main goal on Shoppa?". "Earn Money" follows the approved mockup (grey icon and label, "Coming soon"); both cards are radio buttons for screen readers, Earn Money disabled.
   - Welcome lives in `(app)/welcome.tsx`, because signing in switches the guard to the signed-in screens. `SessionProvider` has `isNewAccount` (set by `signIn(auth, { newAccount: true })` from register, cleared by `finishWelcome()` or sign-out); `(app)/_layout.tsx` opens only Welcome while it's set, and only Home after, so Back never returns to Welcome and a returning user can't open it.
   - Register errors: taken email (409 with `fields.email`) goes back to Create a Profile with the message under Email; an expired sign-up pass (401) clears the pass and returns to the phone step with the server's message under Continue; anything else shows under the goal step's Continue, which retries.
+- Step 7 (2026-12-28):
+  - Log in follows the approved mockup: "Log in to Shoppa", "Welcome back. Enter your phone number and password.", phone and password, the error box above the button, "Don’t have an account? Sign up". Wrong details (401) show the mockup's "That phone number and password don’t match. Check them and try again." rather than the API's wording; other failures their plain message; Log in retries and can't be double-tapped.
+  - Ended session: the real API client clears the tokens and the guard lands on `(auth)`, which keeps sign-up closed while `endedMessage` is set, so Log in opens with "Your session has ended. Please log in again." Typing hides the message; it is cleared by logging in or tapping Sign up. Clearing it as Log in opened made the router jump back to sign-up (found by the tests), so it isn't.
+- Step 8 (2026-12-28): AGENTS.md records the guard rules (`isNewAccount`, `endedMessage`), the `.env` location for `EXPO_PUBLIC_API_URL`, the planned Maestro flows and the test-router note. `.env.example` now says copy to `.env`, matching the user's gitignore change.
 
