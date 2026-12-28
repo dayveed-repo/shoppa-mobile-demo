@@ -92,6 +92,7 @@ src/
   app/                 # routes only
   components/ui/       # design-system components
   features/<feature>/  # feature components, hooks, API functions and query keys
+                       # (auth/RootNavigator.tsx is the signed-in/out guard)
   lib/                 # api client, query client, helpers
   theme/               # tokens (until the design-system plan decides otherwise)
 .maestro/              # end-to-end flows
@@ -113,7 +114,7 @@ prompts/               # feature plans (history)
 - Unit tests (`jest-expo` + `@testing-library/react-native`) sit beside the code as `*.test.ts(x)`, except screens: Expo Router turns every file in `src/app/` into a route, so screen tests go in `src/__tests__/app/` mirroring the route path. Run them with `npm test`. Write them for every critical or important piece as it is built (money formatting, list and offer state, wallet maths, hooks with rules), and run them before the step is called done.
 - End-to-end tests are Maestro flows in `.maestro/`, only for the critical flows agreed with the user, listed here once agreed:
   - _None agreed yet._
-- `render`, `fireEvent` and `rerender` from Testing Library are async here: always `await` them. `jest.setup.js` mocks Reanimated, secure storage (`__reset()` between tests) and safe-area insets.
+- `render`, `fireEvent` and `rerender` from Testing Library are async here: always `await` them. Screen tests that need routing use `test/auth-app.tsx` (`renderAuthApp`, `stubApi`): the real auth routes and guard in Expo Router's test renderer, with `api.request` stubbed by path. `jest.setup.js` mocks Reanimated, secure storage (`__reset()` between tests), safe-area insets and keyboard-controller.
 - Never mark a check passed without running it.
 
 ## Git and commits

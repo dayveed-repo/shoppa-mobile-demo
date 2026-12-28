@@ -1,0 +1,101 @@
+// Test helper: the real auth routes and guard inside Expo Router's test
+// renderer, with the API stubbed by path. Used by the screen tests.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderRouter } from 'expo-router/testing-library';
+import * as SecureStore from 'expo-secure-store';
+import { Text } from 'react-native';
+
+import AppLayout from '../src/app/(app)/_layout';
+import Home from '../src/app/(app)/index';
+import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
+import Login from '../src/app/(auth)/login';
+import SignupGoal from '../src/app/(auth)/signup/goal';
+import SignupPhone from '../src/app/(auth)/signup/phone';
+import SignupProfile from '../src/app/(auth)/signup/profile';
+import { RootNavigator } from '../src/features/auth/RootNavigator';
+import { Stack } from 'expo-router';
+import { SessionProvider } from '../src/features/auth/session-provider';
+import { SignupDraftProvider, type SignupDraft } from '../src/features/auth/signup-draft';
+import { api, type ApiRequest } from '../src/lib/api';
+import { ApiError } from '../src/lib/api-error';
+import { resetTokenCacheForTests, saveTokens } from '../src/lib/session';
+
+const store = SecureStore as unknown as { __reset: () => void };
+
+export const user = {
+  id: 'u1',
+  firstName: 'Ada',
+  lastName: 'Obi',
+  email: 'ada@mail.com',
+  phone: '+2348031234567',
+  avatarUrl: null,
+  goal: 'BUY' as const,
+  createdAt: '2026-12-28T00:00:00.000Z',
+};
+
+type Handler = (request: ApiRequest) => unknown;
+
+/** Answers `api.request` by path. A handler may throw (e.g. an ApiError). */
+export function stubApi(handlers: Record<string, Handler>) {
+  return jest.spyOn(api, 'request').mockImplementation(async (request: ApiRequest) => {
+    const handler = handlers[request.path];
+    if (!handler) throw new Error(`No stub for ${request.path}`);
+    return handler(request);
+  }) as unknown as jest.SpyInstance<Promise<unknown>, [ApiRequest]>;
+}
+
+export const apiError = (status: number, message: string, fields?: Record<string, string>) =>
+  new ApiError(status, { statusCode: status, message, ...(fields ? { fields } : {}) });
+
+type Options = {
+  signedIn?: boolean;
+  draft?: Partial<SignupDraft>;
+  initialUrl?: string;
+};
+
+export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' }: Options = {}) {
+  store.__reset();
+  resetTokenCacheForTests();
+  if (signedIn) {
+    await saveTokens({ accessToken: 'a1', refreshToken: 'r1' });
+    resetTokenCacheForTests();
+  }
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
+  function Root() {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <RootNavigator />
+        </SessionProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  function SignupLayout() {
+    return (
+      <SignupDraftProvider initial={draft}>
+        <Stack screenOptions={{ headerShown: false }} />
+      </SignupDraftProvider>
+    );
+  }
+
+  const screen = (name: string) => () => <Text>{name}</Text>;
+
+  const result = await renderRouter(
+    {
+      _layout: Root,
+      '(app)/_layout': AppLayout,
+      '(app)/index': Home,
+      '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
+      '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
+      '(auth)/signup/phone': SignupPhone,
+      '(auth)/signup/profile': SignupProfile,
+      '(auth)/signup/goal': SignupGoal,
+      '(auth)/login': Login,
+      'dev/design-system': screen('Design system'),
+    },
+    { initialUrl },
+  );
+  return { ...result, queryClient };
+}

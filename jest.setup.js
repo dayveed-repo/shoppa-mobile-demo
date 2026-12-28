@@ -8,3 +8,6 @@ jest.mock('expo-secure-store', () => require('./test/secure-store-mock'));
 
 // Safe-area insets come from the native side; the library ships a Jest mock.
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+// Keyboard handling is native; the library ships a Jest mock.
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
