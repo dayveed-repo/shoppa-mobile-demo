@@ -14,6 +14,7 @@ export default function AppLayout() {
       <Stack.Protected guard={!isNewAccount}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="create-post" />
+        <Stack.Screen name="my-posts" />
       </Stack.Protected>
       <Stack.Protected guard={isNewAccount}>
         <Stack.Screen name="welcome" options={{ gestureEnabled: false, animation: 'fade' }} />

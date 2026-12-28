@@ -42,8 +42,8 @@ export default function ReviewStep() {
       const created = await mutation.mutateAsync(toCreatePostBody(draft));
       // The new post opens without a fetch; My posts and the Post tab line refetch.
       queryClient.setQueryData(postKeys.detail(created.id), created);
-      void queryClient.invalidateQueries({ queryKey: postKeys.all });
-      router.replace('/create-post/success');
+      void queryClient.invalidateQueries({ queryKey: postKeys.mine });
+      router.replace({ pathname: '/create-post/success', params: { id: created.id } });
     } catch (failure) {
       // A photo link the API refused: mark that item so Items shows Retry.
       const fields = getFieldErrors(failure);

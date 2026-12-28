@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { newItem } from '@/features/post/post-draft';
 
 import { apiError, renderAuthApp, stubApi, user } from '../../../../../test/auth-app';
+import { fullPost } from '../../../../../test/post-fixtures';
 
 const photoUrl = 'https://res.cloudinary.com/demo/image/upload/shoppa/items/a.jpg';
 
@@ -18,7 +19,7 @@ function draft(changes = {}) {
   };
 }
 
-const post = { post: { id: 'p1' } };
+const post = { post: fullPost() };
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -128,13 +129,23 @@ it('the category chevron goes back to change it', async () => {
   expect(await screen.findByText('Start with a category')).toBeOnTheScreen();
 });
 
-it('"Go to my post" returns to the Post tab', async () => {
-  stubApi({ '/posts': () => post, '/users/me': () => ({ user }) });
+it('"Go to my post" opens the new post from the cache, and Back reaches the Post tab', async () => {
+  stubApi({
+    '/posts': () => post,
+    '/users/me': () => ({ user }),
+    '/me/posts': () => ({ posts: [], page: 1, limit: 20, total: 1, totalPages: 1 }),
+  });
   await openReview();
   await fireEvent.press(screen.getByTestId('post-submit'));
   await fireEvent.press(await screen.findByTestId('go-to-post'));
-  await waitFor(() => expect(screen.getByText('Post a request. Get your Shoppa.')).toBeOnTheScreen());
+
+  expect(await screen.findByText('Your post')).toBeOnTheScreen();
   expect(screen.queryByText('Posted successfully!')).toBeNull();
+  // There's no stub for /me/posts/p1: the details come from the cache filled after posting.
+  expect(screen.getByTestId('post-details-line')).toHaveTextContent(/^2 items · 2 Instalments/);
+
+  await fireEvent.press(screen.getByTestId('back'));
+  await waitFor(() => expect(screen.getByText('Post a request. Get your Shoppa.')).toBeOnTheScreen());
 });
 
 it('caches the new post and refreshes the post lists after posting', async () => {
@@ -147,6 +158,6 @@ it('caches the new post and refreshes the post lists after posting', async () =>
   await fireEvent.press(screen.getByTestId('post-submit'));
   await screen.findByText('Posted successfully!');
 
-  expect(setData).toHaveBeenCalledWith(['posts', 'detail', 'p1'], { id: 'p1' });
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['posts'] });
+  expect(setData).toHaveBeenCalledWith(['posts', 'detail', 'p1'], fullPost());
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['posts', 'mine'] });
 });

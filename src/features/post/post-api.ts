@@ -99,6 +99,8 @@ export const MY_POSTS_PAGE_SIZE = 20;
 /** Everything about posts is cached under ['posts'], so one invalidation refreshes it all. */
 export const postKeys = {
   all: ['posts'] as const,
+  /** Every My posts list, whatever the filter. */
+  mine: ['posts', 'mine'] as const,
   myList: (filter: PostFilter) => ['posts', 'mine', filter] as const,
   detail: (id: string) => ['posts', 'detail', id] as const,
 };

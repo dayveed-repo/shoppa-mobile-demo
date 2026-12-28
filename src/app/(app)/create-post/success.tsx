@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { BackHandler, useWindowDimensions, View } from 'react-native';
@@ -10,13 +10,20 @@ import { SuccessBackdrop } from '@/features/post/components/SuccessBackdrop';
 
 const NEXT_STEPS = ['Shoppers will make offers', 'Accept an offer', 'Fund your escrow wallet and get your items'];
 
-/** Back to the Post tab. Post details don't exist yet (prompts/03-create-post.md). */
+/** Leave the flow for the Post tab. */
 function goToPostTab() {
   router.dismissTo('/');
 }
 
+/** Leave the flow and open the new post, so Back from it lands on the Post tab. */
+function goToPost(id: string | undefined) {
+  goToPostTab();
+  if (id) router.push(`/my-posts/${id}`);
+}
+
 /** Figma "Post Successful". */
 export default function PostSuccess() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -63,7 +70,7 @@ export default function PostSuccess() {
       </View>
 
       <View className="px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        <Button label="Go to my post" variant="white" onPress={goToPostTab} testID="go-to-post" />
+        <Button label="Go to my post" variant="white" onPress={() => goToPost(id)} testID="go-to-post" />
       </View>
     </View>
   );

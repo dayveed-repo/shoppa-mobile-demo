@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useMe } from '@/features/auth/use-me';
+import { MyPostsLink } from '@/features/post/components/MyPostsLink';
 import { PostBackdrop } from '@/features/post/components/PostBackdrop';
 import { PostHero } from '@/features/post/components/PostHero';
 import { greeting } from '@/features/post/greeting';
@@ -50,6 +51,9 @@ export default function PostTab() {
             onGetOffers={getOffers}
             onPickCategory={(category) => startPost({ category })}
           />
+          <View className="mt-6">
+            <MyPostsLink />
+          </View>
         </KeyboardAwareScrollView>
       </View>
     </View>

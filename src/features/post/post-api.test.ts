@@ -61,4 +61,5 @@ it('keeps every post key under one root', () => {
   expect(postKeys.myList('OPEN').slice(0, 1)).toEqual(postKeys.all);
   expect(postKeys.detail('p1').slice(0, 1)).toEqual(postKeys.all);
   expect(postKeys.myList('ALL')).not.toEqual(postKeys.myList('OPEN'));
+  expect(postKeys.myList('OPEN').slice(0, 2)).toEqual(postKeys.mine);
 });

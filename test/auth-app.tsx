@@ -19,6 +19,9 @@ import CreatePostLayout, { unstable_settings as createPostSettings } from '../sr
 import CreatePostNote from '../src/app/(app)/create-post/note';
 import CreatePostReview from '../src/app/(app)/create-post/review';
 import CreatePostSuccess from '../src/app/(app)/create-post/success';
+import MyPostsLayout from '../src/app/(app)/my-posts/_layout';
+import MyPost from '../src/app/(app)/my-posts/[id]';
+import MyPosts from '../src/app/(app)/my-posts/index';
 import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
@@ -49,10 +52,10 @@ export const user = {
 
 type Handler = (request: ApiRequest) => unknown;
 
-/** Answers `api.request` by path. A handler may throw (e.g. an ApiError). */
+/** Answers `api.request` by path, query string left off. A handler may throw (e.g. an ApiError). */
 export function stubApi(handlers: Record<string, Handler>) {
   return jest.spyOn(api, 'request').mockImplementation(async (request: ApiRequest) => {
-    const handler = handlers[request.path];
+    const handler = handlers[request.path] ?? handlers[request.path.split('?')[0]];
     if (!handler) throw new Error(`No stub for ${request.path}`);
     return handler(request);
   }) as unknown as jest.SpyInstance<Promise<unknown>, [ApiRequest]>;
@@ -127,6 +130,9 @@ export async function renderAuthApp({ signedIn = false, draft, postDraft, initia
       '(app)/create-post/address': CreatePostAddress,
       '(app)/create-post/review': CreatePostReview,
       '(app)/create-post/success': CreatePostSuccess,
+      '(app)/my-posts/_layout': MyPostsLayout,
+      '(app)/my-posts/index': MyPosts,
+      '(app)/my-posts/[id]': MyPost,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,
