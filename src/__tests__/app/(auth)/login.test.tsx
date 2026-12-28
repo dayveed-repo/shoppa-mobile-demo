@@ -3,7 +3,7 @@ import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { LOGIN_FAILED } from '@/app/(auth)/login';
 
-import { apiError, renderAuthApp, stubApi, user } from '../../../../test/auth-app';
+import { apiError, POST_TAB_GREETING, renderAuthApp, stubApi, user } from '../../../../test/auth-app';
 
 const store = SecureStore as unknown as { __store: Map<string, string> };
 const auth = { accessToken: 'a2', refreshToken: 'r2', user };
@@ -40,7 +40,7 @@ it('logs in with the number in E.164 and the trimmed password, then goes Home', 
   await fill();
   await fireEvent.press(screen.getByTestId('login-submit'));
 
-  expect(await screen.findByText('Hi, Ada')).toBeOnTheScreen();
+  expect(await screen.findByText(POST_TAB_GREETING)).toBeOnTheScreen();
   expect(api).toHaveBeenCalledWith(
     expect.objectContaining({ path: '/auth/login', body: { phone: '+2348031234567', password: 'Password1' }, auth: false }),
   );
@@ -92,7 +92,7 @@ it('explains being offline, and Log in retries', async () => {
   await fireEvent.press(screen.getByTestId('login-submit'));
   expect(await screen.findByText(/You're offline/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('login-submit'));
-  expect(await screen.findByText('Hi, Ada')).toBeOnTheScreen();
+  expect(await screen.findByText(POST_TAB_GREETING)).toBeOnTheScreen();
 });
 
 it('sends only one request when Log in is tapped twice', async () => {
@@ -106,7 +106,7 @@ it('sends only one request when Log in is tapped twice', async () => {
   await fireEvent.press(screen.getByTestId('login-submit'));
   await fireEvent.press(screen.getByTestId('login-submit'));
   await act(async () => release());
-  await screen.findByText('Hi, Ada');
+  await screen.findByText(POST_TAB_GREETING);
   expect(api.mock.calls.filter(([r]) => r.path === '/auth/login')).toHaveLength(1);
 });
 

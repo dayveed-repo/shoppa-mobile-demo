@@ -1,6 +1,6 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 
-import { renderAuthApp, stubApi, user } from '../../../../test/auth-app';
+import { POST_TAB_GREETING, renderAuthApp, stubApi, user } from '../../../../test/auth-app';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -23,13 +23,13 @@ it('after sign-up, Welcome leads to Home and does not come back', async () => {
   expect(await screen.findByText('Clear your shopping list quick and easy.')).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Continue to Home'));
 
-  expect(await screen.findByText('Hi, Ada')).toBeOnTheScreen();
+  expect(await screen.findByText(POST_TAB_GREETING)).toBeOnTheScreen();
   expect(screen.queryByText('Welcome to Shoppa')).toBeNull();
 });
 
 it('a returning user never sees Welcome, even by link', async () => {
   stubApi({ '/users/me': () => ({ user }) });
   await renderAuthApp({ signedIn: true, initialUrl: '/welcome' });
-  expect(await screen.findByText('Hi, Ada')).toBeOnTheScreen();
+  expect(await screen.findByText(POST_TAB_GREETING)).toBeOnTheScreen();
   expect(screen.queryByText('Welcome to Shoppa')).toBeNull();
 });

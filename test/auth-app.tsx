@@ -1,12 +1,16 @@
-// Test helper: the real auth routes and guard inside Expo Router's test
-// renderer, with the API stubbed by path. Used by the screen tests.
+// Test helper: the real auth routes, guard and main tabs inside Expo Router's
+// test renderer, with the API stubbed by path. Used by the screen tests.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 import { Text } from 'react-native';
 
 import AppLayout from '../src/app/(app)/_layout';
-import Home from '../src/app/(app)/index';
+import TabsLayout from '../src/app/(app)/(tabs)/_layout';
+import AccountTab from '../src/app/(app)/(tabs)/account';
+import PostTab from '../src/app/(app)/(tabs)/index';
+import MessagesTab from '../src/app/(app)/(tabs)/messages';
+import ShopTab from '../src/app/(app)/(tabs)/shop';
 import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
@@ -87,7 +91,11 @@ export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' 
     {
       _layout: Root,
       '(app)/_layout': AppLayout,
-      '(app)/index': Home,
+      '(app)/(tabs)/_layout': TabsLayout,
+      '(app)/(tabs)/index': PostTab,
+      '(app)/(tabs)/shop': ShopTab,
+      '(app)/(tabs)/messages': MessagesTab,
+      '(app)/(tabs)/account': AccountTab,
       '(app)/welcome': Welcome,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
@@ -101,3 +109,6 @@ export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' 
   );
   return { ...result, queryClient };
 }
+
+/** The Post tab's greeting for the stub user, whatever the time of day. */
+export const POST_TAB_GREETING = /^Good (morning|afternoon|evening), Ada$/;

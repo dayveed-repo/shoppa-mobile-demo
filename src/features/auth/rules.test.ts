@@ -1,5 +1,6 @@
 import {
   emailError,
+  formatPhone,
   isCompleteCode,
   nameError,
   normaliseEmail,
@@ -8,6 +9,16 @@ import {
   phoneError,
   toE164,
 } from './rules';
+
+describe('formatPhone', () => {
+  it('spaces a stored number the international way', () => {
+    expect(formatPhone('+2348031234567')).toBe('+234 803 123 4567');
+  });
+
+  it('leaves something it cannot read as it is', () => {
+    expect(formatPhone('not a number')).toBe('not a number');
+  });
+});
 
 describe('toE164', () => {
   it.each(['08031234567', '8031234567', '0803 123 4567', '+234 803 123 4567', '2348031234567', ' 08031234567 '])(

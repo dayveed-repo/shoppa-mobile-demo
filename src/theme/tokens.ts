@@ -11,6 +11,10 @@ export const colors = {
   primary: '#905FF8',
   'primary-soft': '#F7F3FF',
   'primary-muted': '#A881F9',
+  /** "Get Offers" button on the Post tab (approved 2026-12-28). */
+  'primary-deep': '#2B1559',
+  /** Inactive labels and icons on the purple tab bar (approved 2026-12-28). */
+  'primary-faint': '#DDCFFD',
   ink: '#333333',
   'ink-strong': '#1A1A1A',
   'grey-400': '#484848',

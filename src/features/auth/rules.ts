@@ -22,6 +22,11 @@ export function toE164(input: string): string | null {
   return parsed.number;
 }
 
+/** A stored E.164 number for display: `+2348031234567` → `+234 803 123 4567`. */
+export function formatPhone(e164: string): string {
+  return parsePhoneNumberFromString(e164)?.formatInternational() ?? e164;
+}
+
 export function phoneError(input: string): string | null {
   return toE164(input) ? null : messages.phone;
 }
