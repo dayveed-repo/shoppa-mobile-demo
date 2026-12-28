@@ -83,7 +83,7 @@ it('Continue goes to the goal step with the details kept', async () => {
   await openProfile();
   await fillValid();
   await fireEvent.press(screen.getByTestId('profile-continue'));
-  expect(await screen.findByText('What’s your main goal on Shoppa?')).toBeOnTheScreen();
+  expect(await screen.findByText('What is your main goal on Shoppa?')).toBeOnTheScreen();
 
   // Back on the profile step, what was typed is still there.
   await fireEvent.press(screen.getByLabelText('Go back'));

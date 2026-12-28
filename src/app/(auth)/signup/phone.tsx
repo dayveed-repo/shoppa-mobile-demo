@@ -15,7 +15,7 @@ import { getErrorMessage } from '@/lib/errors';
 
 /** Sign-up step 1 of 3 (Figma "Sign up to Shoppa"). */
 export default function SignupPhone() {
-  const { update } = useSignupDraft();
+  const { draft, update } = useSignupDraft();
   const [phone, setPhone] = useState('');
   const [touched, setTouched] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -24,6 +24,8 @@ export default function SignupPhone() {
 
   const e164 = toE164(phone);
   const fieldError = serverError ?? (touched && phone.trim() ? phoneError(phone) : null);
+  // An expired sign-up pass sends the user back here with a note under the button.
+  const notice = buttonError ?? draft.phoneNotice;
 
   const request = useMutation({ mutationFn: (value: string) => requestCode(value) });
 
@@ -31,6 +33,7 @@ export default function SignupPhone() {
     if (!e164) return;
     setServerError(null);
     setButtonError(null);
+    update({ phoneNotice: null });
     try {
       const { expiresInSeconds } = await request.mutateAsync(e164);
       setSheet({ phone: e164, resendAfter: expiresInSeconds });
@@ -56,7 +59,7 @@ export default function SignupPhone() {
             loadingLabel="Sending code…"
             onPress={onContinue}
             disabled={!e164}
-            error={buttonError}
+            error={notice}
             testID="phone-continue"
           />
           <AuthSwitchLink question="Already have an account?" action="Log in" href="/login" />

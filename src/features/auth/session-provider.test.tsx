@@ -112,3 +112,21 @@ it('when the API ends the session, signs out with the message for Log in', async
   await act(async () => session.clearEndedMessage());
   expect(screen.getByText('signedOut|')).toBeTruthy();
 });
+
+it('marks a new account until Welcome is finished; log in never does', async () => {
+  jest.spyOn(api, 'request').mockResolvedValue(undefined);
+  await renderProvider();
+  await screen.findByText('signedOut|');
+
+  await act(() => session.signIn(auth));
+  expect(session.isNewAccount).toBe(false);
+
+  await act(() => session.signIn(auth, { newAccount: true }));
+  expect(session.isNewAccount).toBe(true);
+  await act(async () => session.finishWelcome());
+  expect(session.isNewAccount).toBe(false);
+
+  await act(() => session.signIn(auth, { newAccount: true }));
+  await act(() => session.signOut());
+  expect(session.isNewAccount).toBe(false);
+});

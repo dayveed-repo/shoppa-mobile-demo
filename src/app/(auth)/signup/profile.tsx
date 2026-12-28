@@ -1,5 +1,5 @@
 import { Redirect, router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { AvatarPicker } from "@/components/ui/AvatarPicker";
@@ -39,6 +39,15 @@ export default function SignupProfile() {
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [emailTaken, setEmailTaken] = useState<string | null>(draft.emailError);
 
+  // This screen stays mounted under the goal step, so a taken email from
+  // register arrives here through the draft, not on first render.
+  useEffect(() => {
+    if (draft.emailError) {
+      setEmailTaken(draft.emailError);
+      setTouched((current) => ({ ...current, email: true }));
+    }
+  }, [draft.emailError]);
+
   if (!draft.signupToken) return <Redirect href="/signup/phone" />;
 
   const errors: Record<Field, string | null> = {
@@ -52,7 +61,10 @@ export default function SignupProfile() {
 
   const set = (field: Field) => (text: string) => {
     setValues((current) => ({ ...current, [field]: text }));
-    if (field === "email") setEmailTaken(null);
+    if (field === "email") {
+      setEmailTaken(null);
+      if (draft.emailError) update({ emailError: null });
+    }
   };
   const blur = (field: Field) => () =>
     setTouched((current) => ({ ...current, [field]: true }));

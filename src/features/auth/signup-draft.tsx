@@ -14,6 +14,8 @@ export type SignupDraft = {
   avatar: AvatarFile | null;
   /** Set when register says the email is taken; shown under the field. */
   emailError: string | null;
+  /** Set when the sign-up pass expired; shown on the phone step. */
+  phoneNotice: string | null;
 };
 
 const empty: SignupDraft = {
@@ -25,6 +27,7 @@ const empty: SignupDraft = {
   password: '',
   avatar: null,
   emailError: null,
+  phoneNotice: null,
 };
 
 type SignupDraftValue = {

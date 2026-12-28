@@ -15,8 +15,12 @@ type SessionContextValue = {
   /** Set when the API ended the session; Log in shows it once. */
   endedMessage: string | null;
   clearEndedMessage: () => void;
+  /** True right after sign-up, until the user leaves Welcome. */
+  isNewAccount: boolean;
   /** Saves the tokens from sign-up or log in and caches the user. */
-  signIn: (auth: AuthResponse) => Promise<void>;
+  signIn: (auth: AuthResponse, options?: { newAccount?: boolean }) => Promise<void>;
+  /** Leaves Welcome for Home. */
+  finishWelcome: () => void;
   /** Revokes the refresh token (best effort), then clears everything. */
   signOut: () => Promise<void>;
 };
@@ -34,6 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<SessionStatus>('loading');
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
+  const [isNewAccount, setIsNewAccount] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,10 +60,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const signIn = useCallback(
-    async (auth: AuthResponse) => {
+    async (auth: AuthResponse, options?: { newAccount?: boolean }) => {
       await saveTokens({ accessToken: auth.accessToken, refreshToken: auth.refreshToken });
       queryClient.setQueryData(ME_QUERY_KEY, auth.user);
       setEndedMessage(null);
+      setIsNewAccount(Boolean(options?.newAccount));
       setStatus('signedIn');
     },
     [queryClient],
@@ -72,6 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     await clearTokens();
     queryClient.clear();
+    setIsNewAccount(false);
     setStatus('signedOut');
   }, [queryClient]);
 
@@ -80,10 +87,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       status,
       endedMessage,
       clearEndedMessage: () => setEndedMessage(null),
+      isNewAccount,
       signIn,
+      finishWelcome: () => setIsNewAccount(false),
       signOut,
     }),
-    [status, endedMessage, signIn, signOut],
+    [status, endedMessage, isNewAccount, signIn, signOut],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

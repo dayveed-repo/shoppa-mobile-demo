@@ -7,6 +7,7 @@ import { Text } from 'react-native';
 
 import AppLayout from '../src/app/(app)/_layout';
 import Home from '../src/app/(app)/index';
+import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
 import SignupGoal from '../src/app/(auth)/signup/goal';
@@ -87,6 +88,7 @@ export async function renderAuthApp({ signedIn = false, draft, initialUrl = '/' 
       _layout: Root,
       '(app)/_layout': AppLayout,
       '(app)/index': Home,
+      '(app)/welcome': Welcome,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,

@@ -68,6 +68,8 @@ export const borderRadius = {
   md: '10px',
   lg: '14px',
   xl: '16px',
+  /** Goal cards (approved 2026-12-28). */
+  '2xl': '24px',
   full: '9999px',
 } as const;
 
