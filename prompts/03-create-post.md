@@ -1,6 +1,6 @@
 # 03. Create a post
 
-Status: draft
+Status: approved
 Branch: feature/create-post
 Date: 2026-12-28
 
@@ -55,7 +55,7 @@ Answered one by one (2026-12-28):
 - Routes: `(app)/(tabs)/_layout.tsx` (Tabs: `index` = Post, `shop`, `messages`, `account`); `(app)/create-post/_layout.tsx` (Stack + draft provider) with `category`, `items`, `note`, `budget`, `address`, `review`; `(app)/create-post/success.tsx`.
 - API: `uploadItemImage(uri)` → `POST /uploads/item-images` (multipart, `new File(uri)`), run when an item with a photo is added; `createPost(draft)` → `POST /posts` (JSON with the photo links). Both TanStack `useMutation`; nothing to invalidate yet (no post list).
 - States: Post button "Posting…" with the shared loader dots, no double tap, errors above the button with retry; field errors under each field; address row loading ("Finding your location…") and location-off states.
-- Money: `formatNaira(kobo)` and budget input formatting with `Intl.NumberFormat('en-NG')`; amounts kept in kobo; the split worked out the same way as the API (shown before posting; the API's answer is the record).
+- Money: `formatMoney(amount, currency)` (NGN → ₦50,000 via `Intl.NumberFormat('en-NG')`) and budget input formatting; amounts kept in the smallest unit, matching the API's `budgetAmount`, `currency` and instalment `amount`; the split worked out the same way as the API (shown before posting; the API's answer is the record).
 - New components: `ProgressBar` (green bar, top right), `CategorySheet`, `AddItemSheet`, `InstalmentsSheet`, `AddressSheet`, `SummaryRow`, tab bar icons exported from Figma.
 
 ## Steps
