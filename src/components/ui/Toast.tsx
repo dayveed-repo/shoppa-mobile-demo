@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '@/lib/cn';
 import { motion } from '@/theme/tokens';
 
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export type ToastTone = 'error' | 'info';
@@ -14,6 +14,8 @@ export type ToastTone = 'error' | 'info';
 export type ToastProps = {
   message: string | null;
   tone?: ToastTone;
+  /** Replaces the tone's icon, e.g. `message` for "Chat is coming soon". */
+  icon?: IconName;
   testID?: string;
 };
 
@@ -27,7 +29,7 @@ const TONE = {
  * it where it should appear: inside a BottomSheet when the sheet is open,
  * because a sheet covers everything outside it. Drive it with `useToast`.
  */
-export function Toast({ message, tone = 'error', testID }: ToastProps) {
+export function Toast({ message, tone = 'error', icon: iconOverride, testID }: ToastProps) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const shown = useSharedValue(0);
@@ -42,7 +44,8 @@ export function Toast({ message, tone = 'error', testID }: ToastProps) {
   }));
 
   if (!message) return null;
-  const { box, icon } = TONE[tone];
+  const { box } = TONE[tone];
+  const icon = iconOverride ?? TONE[tone].icon;
 
   return (
     <Animated.View
@@ -55,7 +58,7 @@ export function Toast({ message, tone = 'error', testID }: ToastProps) {
         accessibilityLiveRegion="assertive"
         className={cn('h-10 flex-row items-center gap-1.5 rounded-full py-2 pl-2.5 pr-3.5', box)}
       >
-        <Icon name={icon} size={24} color="white" />
+        <Icon name={icon} size={24} color="white" testID={testID ? `${testID}-icon-${icon}` : undefined} />
         <Text variant="body-sm" weight="semibold" className="text-white">
           {message}
         </Text>
@@ -66,7 +69,10 @@ export function Toast({ message, tone = 'error', testID }: ToastProps) {
 
 /** Shows a toast for `durationMs`, then hides it. A new one replaces the old. */
 export function useToast(durationMs = 3000) {
-  const [toast, setToast] = useState<{ message: string | null; tone: ToastTone }>({ message: null, tone: 'error' });
+  const [toast, setToast] = useState<{ message: string | null; tone: ToastTone; icon?: IconName }>({
+    message: null,
+    tone: 'error',
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const hide = useCallback(() => {
@@ -75,9 +81,9 @@ export function useToast(durationMs = 3000) {
   }, []);
 
   const show = useCallback(
-    (message: string, tone: ToastTone = 'error') => {
+    (message: string, tone: ToastTone = 'error', icon?: IconName) => {
       clearTimeout(timer.current);
-      setToast({ message, tone });
+      setToast({ message, tone, icon });
       timer.current = setTimeout(hide, durationMs);
     },
     [durationMs, hide],

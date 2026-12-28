@@ -134,6 +134,7 @@ it('"Go to my post" opens the new post from the cache, and Back reaches the Post
     '/posts': () => post,
     '/users/me': () => ({ user }),
     '/me/posts': () => ({ posts: [], page: 1, limit: 20, total: 1, totalPages: 1 }),
+    '/me/posts/p1/offers': () => ({ offers: [], page: 1, limit: 20, total: 0, totalPages: 0 }),
   });
   await openReview();
   await fireEvent.press(screen.getByTestId('post-submit'));

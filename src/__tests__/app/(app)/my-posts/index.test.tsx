@@ -4,7 +4,7 @@ import { formatPostDate } from '@/features/post/format-date';
 import type { ApiRequest } from '@/lib/api';
 
 import { apiError, renderAuthApp, stubApi, user } from '../../../../../test/auth-app';
-import { fullPost, postSummary, postsPage } from '../../../../../test/post-fixtures';
+import { fullPost, offersPage, postSummary, postsPage } from '../../../../../test/post-fixtures';
 
 const mockStartPost = jest.fn();
 jest.mock('@/features/post/start-post', () => ({
@@ -129,6 +129,7 @@ it('opens a post from its row', async () => {
     '/users/me': () => ({ user }),
     '/me/posts': () => postsPage([postSummary('p1')]),
     '/me/posts/p1': () => ({ post: fullPost() }),
+    '/me/posts/p1/offers': () => offersPage([]),
   });
   await renderAuthApp({ signedIn: true, initialUrl: '/my-posts' });
 

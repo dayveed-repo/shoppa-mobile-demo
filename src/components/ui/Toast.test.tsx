@@ -20,6 +20,13 @@ it('has an info style', async () => {
   expect(screen.getByTestId('toast')).toHaveProp('className', expect.stringContaining('bg-ink-strong'));
 });
 
+it('uses the tone’s icon unless another is given', async () => {
+  await render(<Toast message="Code sent" tone="info" testID="toast" />);
+  expect(screen.getByTestId('toast-icon-check-circle', { includeHiddenElements: true })).toBeTruthy();
+  await render(<Toast message="Chat is coming soon" tone="info" icon="message" testID="toast" />);
+  expect(screen.getByTestId('toast-icon-message', { includeHiddenElements: true })).toBeTruthy();
+});
+
 function Harness() {
   const { toast, show } = useToast(3000);
   return (
