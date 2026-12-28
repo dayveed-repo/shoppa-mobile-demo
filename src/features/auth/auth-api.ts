@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { api } from '@/lib/api';
 
 import { COUNTRY, normaliseEmail, toE164 } from './rules';
@@ -42,13 +44,11 @@ export function register(input: RegisterInput) {
   form.append('password', input.password.trim());
   form.append('goal', 'BUY');
   if (input.avatar) {
-    const extension = input.avatar.mimeType === 'image/png' ? 'png' : 'jpg';
-    // React Native's FormData takes a file as { uri, name, type }.
-    form.append('avatar', {
-      uri: input.avatar.uri,
-      name: input.avatar.fileName ?? `avatar.${extension}`,
-      type: input.avatar.mimeType,
-    } as unknown as Blob);
+    // SDK 58's fetch (expo/fetch) needs a part that can hand over its bytes;
+    // React Native's old { uri, name, type } object is rejected on the phone
+    // ("Unsupported FormDataPart implementation"). The backend checks the
+    // bytes, so a wrong extension can't sneak a non-image through.
+    form.append('avatar', new File(input.avatar.uri) as unknown as Blob);
   }
   return api.request<AuthResponse>({
     method: 'POST',

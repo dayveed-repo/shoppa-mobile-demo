@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { api } from '@/lib/api';
 
 import { login, register, requestCode, verifyCode } from './auth-api';
@@ -57,7 +59,7 @@ it('register sends trimmed fields, a lowercased email and the goal, as multipart
   });
 });
 
-it('register attaches the photo with its type', async () => {
+it('register attaches the photo as a File, the part expo/fetch can send', async () => {
   await register({
     signupToken: 'pass',
     firstName: 'Ada',
@@ -66,5 +68,7 @@ it('register attaches the photo with its type', async () => {
     password: 'Password1',
     avatar: { uri: 'file:///photo.png', mimeType: 'image/png' },
   });
-  expect(parts(sent().body).avatar).toEqual({ uri: 'file:///photo.png', name: 'avatar.png', type: 'image/png' });
+  const avatar = parts(sent().body).avatar;
+  expect(avatar).toBeInstanceOf(File);
+  expect(avatar).toMatchObject({ uri: 'file:///photo.png', name: 'photo.png' });
 });

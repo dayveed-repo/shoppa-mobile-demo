@@ -65,7 +65,8 @@ it('sends the chosen photo with the account', async () => {
   await openGoal({ avatar: { uri: 'file:///me.png', mimeType: 'image/png', fileName: 'me.png' } });
   await fireEvent.press(screen.getByTestId('goal-continue'));
   await screen.findByText('Welcome to Shoppa');
-  expect(appended).toContainEqual(['avatar', { uri: 'file:///me.png', name: 'me.png', type: 'image/png' }]);
+  const avatar = appended.find(([name]) => name === 'avatar')?.[1];
+  expect(avatar).toMatchObject({ uri: 'file:///me.png', name: 'me.png' });
 });
 
 it('a taken email goes back to Create a Profile with the message under Email', async () => {

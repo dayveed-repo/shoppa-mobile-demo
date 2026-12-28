@@ -11,3 +11,6 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 // Keyboard handling is native; the library ships a Jest mock.
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
+
+// File access is native; tests use a File that keeps only its URI (test/file-system-mock.js).
+jest.mock('expo-file-system', () => require('./test/file-system-mock'));
