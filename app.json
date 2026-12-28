@@ -34,7 +34,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Shoppa uses your location to suggest where your shopping should be delivered."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -11,8 +11,9 @@ import type { DraftItem } from '../post-draft';
 
 export type ItemRowProps = {
   item: DraftItem;
-  onRemove: () => void;
-  onRetry: () => void;
+  /** Leave out on the review screen: no remove button there. */
+  onRemove?: () => void;
+  onRetry?: () => void;
 };
 
 /**
@@ -37,7 +38,10 @@ export function ItemRow({ item, onRemove, onRetry }: ItemRowProps) {
           <View className="h-2.5 w-2.5 rounded-full bg-grey-50" />
         )}
         {item.upload === 'uploading' ? (
-          <View testID={`item-uploading-${item.name}`} className="absolute inset-0 items-center justify-center bg-white/70">
+          <View
+            testID={`item-uploading-${item.name}`}
+            className="absolute inset-0 items-center justify-center bg-white/70"
+          >
             <InlineLoader color="primary" size={4} testID={`item-loader-${item.name}`} />
           </View>
         ) : null}
@@ -47,7 +51,7 @@ export function ItemRow({ item, onRemove, onRetry }: ItemRowProps) {
         <Text weight="medium" numberOfLines={1}>
           {item.name}
         </Text>
-        {failed ? (
+        {failed && onRetry ? (
           <View className="flex-row items-center gap-1.5">
             <Text variant="caption" className="shrink text-danger" numberOfLines={1}>
               {item.uploadError ?? 'Photo didn’t upload.'}
@@ -67,16 +71,18 @@ export function ItemRow({ item, onRemove, onRetry }: ItemRowProps) {
         ) : null}
       </View>
 
-      <PressScale
-        onPress={onRemove}
-        accessibilityRole="button"
-        accessibilityLabel={`Remove ${item.name}`}
-        testID={`item-remove-${item.name}`}
-      >
-        <View className="h-7 w-7 items-center justify-center rounded-full bg-grey-25">
-          <Icon name="close" size={14} color="grey-300" />
-        </View>
-      </PressScale>
+      {onRemove ? (
+        <PressScale
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${item.name}`}
+          testID={`item-remove-${item.name}`}
+        >
+          <View className="h-7 w-7 items-center justify-center rounded-full bg-grey-25">
+            <Icon name="close" size={14} color="grey-300" />
+          </View>
+        </PressScale>
+      ) : null}
     </View>
   );
 }

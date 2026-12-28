@@ -14,3 +14,6 @@ jest.mock('react-native-keyboard-controller', () => require('react-native-keyboa
 
 // File access is native; tests use a File that keeps only its URI (test/file-system-mock.js).
 jest.mock('expo-file-system', () => require('./test/file-system-mock'));
+
+// Location is native; tests use jest.fn()s that start with location off (test/location-mock.js).
+jest.mock('expo-location', () => require('./test/location-mock'));

@@ -17,6 +17,8 @@ import CreatePostCategory from '../src/app/(app)/create-post/category';
 import CreatePostItems from '../src/app/(app)/create-post/items';
 import CreatePostLayout, { unstable_settings as createPostSettings } from '../src/app/(app)/create-post/_layout';
 import CreatePostNote from '../src/app/(app)/create-post/note';
+import CreatePostReview from '../src/app/(app)/create-post/review';
+import CreatePostSuccess from '../src/app/(app)/create-post/success';
 import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
@@ -123,6 +125,8 @@ export async function renderAuthApp({ signedIn = false, draft, postDraft, initia
       '(app)/create-post/note': CreatePostNote,
       '(app)/create-post/budget': CreatePostBudget,
       '(app)/create-post/address': CreatePostAddress,
+      '(app)/create-post/review': CreatePostReview,
+      '(app)/create-post/success': CreatePostSuccess,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,

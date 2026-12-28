@@ -82,6 +82,13 @@ Type check, `npm test`, Android bundle export; you check the flow on your iPhone
 
 ## Result
 
+### Steps 6–7 (built 2026-12-28)
+
+- **Address:** `expo-location` ~58.0.24 (in Expo Go; `app.json` has the permission text for real builds). The sheet checks permission when it opens and only asks when the buyer taps "Use my current location"; if refused for good, it opens Settings. States: finding (loader), found (address from the phone's own geocoder, kept while the flow is open), off, couldn't find (tap to try again). "Add new address" searches the buyer's location and the 5 places by every typed word; no match shows the empty state. Copy fixes: "Add a delivery address", "This is where your order will be delivered.", search placeholder "Search street, area or city".
+- **New icons** from Figma: `navigation` (current location arrow) and `location-filled` (place pin). `SelectField` gained `icon`, `chevron` and `lines` for the address field.
+- **Review:** chevrons on category and items go back to those steps (`router.dismissTo`). Budget line reads "₦50,000 · 2 Instalments" with the split under it. Post shows "Posting…", blocks a second tap and shows errors above the button. **No automatic retry on POST /posts**: the API has no idempotency key, so a retried request could list the post twice; the buyer retries with the button. A photo link the API refuses marks that item failed and tells the buyer to retry it on Items.
+- **Success:** shapes and badge exported from Figma; "Posted successfully!" (sentence case) and "Go to my post" return to the Post tab; no swipe-back, Android back also returns to the Post tab.
+
 ### Steps 3–5 (built 2026-12-28)
 
 - **Copy fixed from Figma** (user: correct spelling, mixed currencies, placeholders): "What category is your shopping list in?", "Select your category", "Select a category", "Popular categories", "Add item", "Add a note", "Enter your budget" (sentence case throughout); the blurred budget box's "N" is "₦" everywhere; placeholders are examples ("e.g. Tomatoes", "e.g. Please pick firm, ripe tomatoes.", "e.g. 50,000"). The mockup's rounded split (₦16,667) shows exact amounts (₦16,666.67, ₦16,666.67, ₦16,666.66), matching the API. For step 6: "Add a delivery address" (Figma "Ad"), "This is where your order will be delivered." (Figma "This where…").
