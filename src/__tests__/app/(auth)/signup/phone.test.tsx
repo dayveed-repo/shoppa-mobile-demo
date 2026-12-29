@@ -20,7 +20,7 @@ const happyApi = (overrides: Record<string, () => unknown> = {}) =>
   });
 
 async function openSheet(api = happyApi()) {
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await typePhone('0803 123 4567');
   await pressContinue();
@@ -30,7 +30,7 @@ async function openSheet(api = happyApi()) {
 
 it('keeps Continue disabled until the number is a valid Nigerian one', async () => {
   happyApi();
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   expect(screen.getByTestId('phone-continue')).toBeDisabled();
   await typePhone('0803');
@@ -40,7 +40,7 @@ it('keeps Continue disabled until the number is a valid Nigerian one', async () 
 });
 
 it('explains an invalid number once the user leaves the field', async () => {
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await typePhone('0803');
   expect(screen.queryByText('Enter a valid Nigerian phone number.')).toBeNull();
@@ -49,7 +49,7 @@ it('explains an invalid number once the user leaves the field', async () => {
 });
 
 it('links to Log in', async () => {
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await fireEvent.press(screen.getByText('Log in'));
   expect(await screen.findByText('Log in to Shoppa')).toBeOnTheScreen();
@@ -68,7 +68,7 @@ it('shows a taken number under the field', async () => {
       throw apiError(409, 'This phone number already has an account. Log in instead.', { phone: 'x' });
     },
   });
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await typePhone('08031234567');
   await pressContinue();
@@ -85,7 +85,7 @@ it('shows a connection problem under the button, and Continue works again', asyn
       return { expiresInSeconds: 30 };
     },
   });
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await typePhone('08031234567');
   await pressContinue();
@@ -99,7 +99,7 @@ it('sends only one request when Continue is tapped twice', async () => {
   const api = happyApi({
     '/auth/otp/request': () => new Promise((resolve) => (release = () => resolve({ expiresInSeconds: 30 }))),
   });
-  await renderAuthApp();
+  await renderAuthApp({ initialUrl: '/signup/phone' });
   await screen.findByText('Sign up to Shoppa');
   await typePhone('08031234567');
   await pressContinue();

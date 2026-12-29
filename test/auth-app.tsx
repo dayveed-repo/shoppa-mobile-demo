@@ -27,6 +27,7 @@ import MyPosts from '../src/app/(app)/my-posts/index';
 import Welcome from '../src/app/(app)/welcome';
 import AuthLayout, { unstable_settings as authSettings } from '../src/app/(auth)/_layout';
 import Login from '../src/app/(auth)/login';
+import Onboarding from '../src/app/(auth)/onboarding';
 import SignupGoal from '../src/app/(auth)/signup/goal';
 import SignupPhone from '../src/app/(auth)/signup/phone';
 import SignupProfile from '../src/app/(auth)/signup/profile';
@@ -138,6 +139,7 @@ export async function renderAuthApp({ signedIn = false, draft, postDraft, initia
       '(app)/chats/_layout': ChatsLayout,
       '(app)/chats/[id]': Chat,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
+      '(auth)/onboarding': Onboarding,
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,
       '(auth)/signup/profile': SignupProfile,

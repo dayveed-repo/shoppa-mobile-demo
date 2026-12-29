@@ -7,11 +7,10 @@ const store = SecureStore as unknown as { __store: Map<string, string> };
 
 afterEach(() => jest.restoreAllMocks());
 
-it('sends a signed-out user to sign-up step 1, with no back button', async () => {
+it('sends a signed-out user to onboarding', async () => {
   await renderAuthApp();
-  expect(await screen.findByText('Sign up to Shoppa')).toBeOnTheScreen();
-  expect(screen).toHavePathname('/signup/phone');
-  expect(screen.queryByLabelText('Go back')).toBeNull();
+  expect(await screen.findByText('Welcome to Shoppa')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/onboarding');
 });
 
 it('sends a signed-in user to the Post tab', async () => {
@@ -27,7 +26,7 @@ it('keeps a signed-in user out of sign-up, even by link', async () => {
   expect(screen.queryByText('Sign up to Shoppa')).toBeNull();
 });
 
-it('log out revokes the session, clears it and returns to sign-up', async () => {
+it('log out revokes the session, clears it and returns to onboarding', async () => {
   const api = stubApi({ '/users/me': () => ({ user }), '/auth/logout': () => undefined });
   await renderAuthApp({ signedIn: true });
   await screen.findByText(POST_TAB_GREETING);
@@ -35,7 +34,7 @@ it('log out revokes the session, clears it and returns to sign-up', async () => 
   await fireEvent.press(screen.getByTestId('tab-account'));
   await fireEvent.press(await screen.findByText('Log out'));
 
-  expect(await screen.findByText('Sign up to Shoppa')).toBeOnTheScreen();
+  expect(await screen.findByText('Welcome to Shoppa')).toBeOnTheScreen();
   expect(api).toHaveBeenCalledWith(expect.objectContaining({ path: '/auth/logout', body: { refreshToken: 'r1' } }));
   expect(store.__store.has('shoppa.session')).toBe(false);
 });

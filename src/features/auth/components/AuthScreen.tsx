@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,7 +25,11 @@ export type AuthScreenProps = {
  */
 export function AuthScreen({ title, subtitle, step, children, footer }: AuthScreenProps) {
   const insets = useSafeAreaInsets();
-  const canGoBack = router.canGoBack();
+  // A pushed screen first renders before its navigator lists it, so check
+  // again once it's focused (the push has landed by then).
+  const navigation = useNavigation();
+  const [canGoBack, setCanGoBack] = useState(() => navigation.canGoBack());
+  useFocusEffect(useCallback(() => setCanGoBack(navigation.canGoBack()), [navigation]));
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>

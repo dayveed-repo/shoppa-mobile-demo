@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -20,8 +20,8 @@ export const LOGIN_FAILED = 'That phone number and password don’t match. Check
  * Log in (approved mockup, not in Figma): phone number and password, the
  * error box above the button, and a link back to Sign up. When the API ended
  * the session, its message shows here until the user starts typing. The
- * session keeps sign-up closed until they log in or tap Sign up, so the
- * router stays on Log in (clearing it earlier would jump back to sign-up).
+ * session keeps onboarding and sign-up closed until they log in or tap Sign
+ * up, so the router stays on Log in (clearing it earlier would jump away).
  */
 export default function Login() {
   const { signIn, endedMessage, clearEndedMessage } = useSession();
@@ -29,13 +29,14 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [toSignup, setToSignup] = useState(false);
   const [noticeHidden, setNoticeHidden] = useState(false);
 
-  // Sign-up opens again once the message is cleared, so go there after that render.
-  useEffect(() => {
-    if (toSignup && !endedMessage) router.replace('/signup/phone');
-  }, [toSignup, endedMessage]);
+  // Clearing the message reopens onboarding, and the router resets the
+  // signed-out stack to it (Log in goes). Open sign-up once that has happened.
+  const signUpAfterEnded = () => {
+    clearEndedMessage();
+    setTimeout(() => router.push('/signup/phone'), 0);
+  };
 
   const shownError = error ?? (noticeHidden ? null : endedMessage);
   const dismissNotice = () => setNoticeHidden(true);
@@ -80,14 +81,7 @@ export default function Login() {
             question="Don’t have an account?"
             action="Sign up"
             href="/signup/phone"
-            onPress={
-              endedMessage
-                ? () => {
-                    clearEndedMessage();
-                    setToSignup(true);
-                  }
-                : undefined
-            }
+            onPress={endedMessage ? signUpAfterEnded : undefined}
           />
         </>
       }
