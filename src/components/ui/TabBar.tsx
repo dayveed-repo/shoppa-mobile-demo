@@ -36,9 +36,16 @@ export const MAIN_TABS: Record<string, TabMeta> = {
 
 /**
  * The main tab bar from Figma. Purple while the Post tab is open (it sits on
- * the purple Post screen), white on the other tabs.
+ * the purple Post screen), white on the other tabs. `dots` puts a small
+ * `unread` dot on a tab's icon by route name (Messages while a chat is unread).
  */
-export function MainTabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
+export function MainTabBar({
+  state,
+  emitter,
+  navigateToTab,
+  insets,
+  dots = {},
+}: BottomTabBarProps & { dots?: Record<string, boolean> }) {
   const onPurple = state.routes[state.index]?.name === 'index';
 
   return (
@@ -69,12 +76,23 @@ export function MainTabBar({ state, emitter, navigateToTab, insets }: BottomTabB
             key={route.key}
             onPress={onPress}
             accessibilityRole="tab"
-            accessibilityLabel={meta.label}
+            accessibilityLabel={dots[route.name] ? `${meta.label}, unread` : meta.label}
             accessibilityState={{ selected: focused }}
             testID={`tab-${route.name}`}
             className="flex-1 items-center gap-1.5 pb-3 pt-3"
           >
-            <Icon name={focused ? meta.activeIcon : meta.icon} color={tint} />
+            <View>
+              <Icon name={focused ? meta.activeIcon : meta.icon} color={tint} />
+              {dots[route.name] ? (
+                <View
+                  testID={`tab-dot-${route.name}`}
+                  className={cn(
+                    'absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 bg-unread',
+                    onPurple ? 'border-primary' : 'border-white',
+                  )}
+                />
+              ) : null}
+            </View>
             <Text variant="caption" weight={focused ? 'semibold' : 'medium'} className={labelClass[tint]}>
               {meta.label}
             </Text>

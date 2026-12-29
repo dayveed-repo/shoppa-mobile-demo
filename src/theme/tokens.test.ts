@@ -35,6 +35,10 @@ describe('design tokens', () => {
     expect(borderRadius.md).toBe('10px');
   });
 
+  it('has the unread blue approved for chat (2026-12-28)', () => {
+    expect(colors.unread).toBe('#0065E0');
+  });
+
   it('keeps pill radius and approved motion timings', () => {
     expect(borderRadius.full).toBe('9999px');
     expect(motion.fast).toBe(150);

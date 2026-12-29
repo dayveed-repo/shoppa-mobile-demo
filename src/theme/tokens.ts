@@ -34,6 +34,8 @@ export const colors = {
   info: '#2189F9',
   /** "Add image" / "Change image" under the profile photo, as in Figma (approved 2026-12-28). */
   link: '#63ACFB',
+  /** Unread dot in the Messages list and on the Messages tab, as in Figma (approved 2026-12-28). */
+  unread: '#0065E0',
   /** Dim behind bottom sheets: #0B0120 at 28% (approved 2026-12-28). */
   overlay: '#0B012047',
 } as const;

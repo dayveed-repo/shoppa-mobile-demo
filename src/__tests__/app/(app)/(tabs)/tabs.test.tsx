@@ -1,11 +1,16 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 
 import { POST_TAB_GREETING, renderAuthApp, stubApi, user } from '../../../../../test/auth-app';
+import { conversationsPage } from '../../../../../test/chat-fixtures';
 
 afterEach(() => jest.restoreAllMocks());
 
 beforeEach(() => {
-  stubApi({ '/users/me': () => ({ user }) });
+  stubApi({
+    '/users/me': () => ({ user }),
+    '/me/conversations': () => conversationsPage([]),
+    '/me/conversations/unread': () => ({ conversations: 0 }),
+  });
 });
 
 const tab = (name: string) => screen.getByTestId(`tab-${name}`);
