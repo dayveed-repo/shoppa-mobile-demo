@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 
@@ -8,7 +9,6 @@ import { InlineLoader } from '@/components/ui/InlineLoader';
 import { Pill } from '@/components/ui/Pill';
 import { TabHeader } from '@/components/ui/TabHeader';
 import { Text } from '@/components/ui/Text';
-import { Toast, useToast } from '@/components/ui/Toast';
 import type { ConversationSummary } from '@/features/chat/chat-api';
 import { ConversationRow } from '@/features/chat/components/ConversationRow';
 import { useConversations } from '@/features/chat/use-conversations';
@@ -22,7 +22,6 @@ import { colors } from '@/theme/tokens';
  */
 export default function MessagesTab() {
   const query = useConversations();
-  const toast = useToast();
   const [refreshing, setRefreshing] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -38,8 +37,6 @@ export default function MessagesTab() {
     if (query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) void query.fetchNextPage();
   };
 
-  // Until the chat screen is built (step 3), a row says so, like the offer bubble did.
-  const open = () => toast.show('Chat is coming soon', 'info', 'message');
 
   let body;
   if (query.isPending) {
@@ -57,7 +54,7 @@ export default function MessagesTab() {
       <FlatList<ConversationSummary>
         data={query.conversations}
         keyExtractor={(chat) => chat.id}
-        renderItem={({ item }) => <ConversationRow conversation={item} onPress={open} />}
+        renderItem={({ item }) => <ConversationRow conversation={item} onPress={() => router.push(`/chats/${item.id}`)} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
@@ -92,7 +89,6 @@ export default function MessagesTab() {
     <View className="flex-1 bg-white">
       <TabHeader title="Messages" />
       <View className="flex-1">{body}</View>
-      <Toast message={toast.toast.message} tone={toast.toast.tone} icon={toast.toast.icon} testID="toast" />
     </View>
   );
 }

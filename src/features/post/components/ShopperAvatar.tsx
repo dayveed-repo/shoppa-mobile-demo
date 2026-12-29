@@ -6,13 +6,24 @@ import { Text } from '@/components/ui/Text';
 import { initialsOf } from '../shopper';
 
 /**
- * A shopper's photo as the 48 × 36 oval from the Figma Messages list, or their
- * initials on `primary-soft` when they have none.
+ * A person's photo as the 48 × 36 oval from the Figma Messages list (`sm`: the
+ * 43 × 32 oval in the chat header), or their initials on `primary-soft` when
+ * they have none.
  */
-export function ShopperAvatar({ name, avatarUrl, testID }: { name: string; avatarUrl: string | null; testID?: string }) {
+export function ShopperAvatar({
+  name,
+  avatarUrl,
+  size = 'md',
+  testID,
+}: {
+  name: string;
+  avatarUrl: string | null;
+  size?: 'sm' | 'md';
+  testID?: string;
+}) {
   return (
     <View
-      className="h-9 w-12 items-center justify-center overflow-hidden rounded-full bg-primary-soft"
+      className={`${size === 'sm' ? 'h-8 w-[43px]' : 'h-9 w-12'} items-center justify-center overflow-hidden rounded-full bg-primary-soft`}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       testID={testID}

@@ -21,7 +21,8 @@ import { ApiError } from '@/lib/api-error';
 import { getErrorMessage } from '@/lib/errors';
 import { colors } from '@/theme/tokens';
 
-export const CHAT_SOON = 'Chat is coming soon';
+/** An offer made before chats existed has none to open. */
+export const CHAT_MISSING = 'This offer has no chat yet.';
 
 /**
  * A buyer's post (mockup C2): summary on top, then its offers, newest first,
@@ -102,7 +103,11 @@ export default function MyPost() {
             offer={item}
             first={index === 0}
             last={index === offers.offers.length - 1}
-            onMessage={() => toast.show(CHAT_SOON, 'info', 'message')}
+            onMessage={() =>
+              item.conversationId
+                ? router.push(`/chats/${item.conversationId}`)
+                : toast.show(CHAT_MISSING, 'info', 'message')
+            }
           />
         )}
         ListHeaderComponent={

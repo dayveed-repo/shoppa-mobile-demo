@@ -120,8 +120,8 @@ it('shows the tab dot from the unread count, and clears it when the chats are re
   expect(screen.queryByTestId('chat-unread-a')).toBeNull();
 });
 
-it('says chat is coming soon when a row is tapped (until the chat screen exists)', async () => {
+it('opens the chat when a row is tapped', async () => {
   await openMessages(() => conversationsPage([conversation('a')]));
   await fireEvent.press(await screen.findByTestId('chat-row-a'));
-  expect(await screen.findByText('Chat is coming soon')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/chats/a');
 });

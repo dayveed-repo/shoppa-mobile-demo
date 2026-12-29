@@ -64,6 +64,8 @@ export type ChatMessage = {
   createdAt: string;
   /** When the other person read it; null while unread. */
   readAt: string | null;
+  /** On this phone only, for your own message until the API has saved it. */
+  status?: 'sending' | 'failed';
 };
 
 export type MessagesPage = {

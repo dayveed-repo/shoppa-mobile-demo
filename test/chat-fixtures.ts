@@ -1,5 +1,13 @@
 // Test data in the shapes the chat API returns (src/features/chat/chat-api.ts).
-import type { ChatMessage, ConversationSummary, ConversationsPage, MessagesPage } from '../src/features/chat/chat-api';
+import type {
+  ChatMessage,
+  ConversationDetail,
+  ConversationSummary,
+  ConversationsPage,
+  MessagesPage,
+} from '../src/features/chat/chat-api';
+
+import { fullPost } from './post-fixtures';
 
 export function conversation(id: string, overrides: Partial<ConversationSummary> = {}): ConversationSummary {
   return {
@@ -46,4 +54,16 @@ export function messagesPage(
   paging: Partial<Omit<MessagesPage, 'messages'>> = {},
 ): MessagesPage {
   return { messages, page: 1, limit: 30, total: messages.length, totalPages: 1, ...paging };
+}
+
+/** GET /me/conversations/:id for the buyer (user u1) chatting with Adamu about post p1. */
+export function conversationDetail(overrides: Partial<ConversationDetail> = {}): ConversationDetail {
+  return {
+    id: 'c1',
+    role: 'BUYER',
+    other: { id: 'shopper-1', name: 'Adamu G.', avatarUrl: null },
+    offer: { id: 'o1', priceAmount: 4_850_000, currency: 'NGN', status: 'PENDING' },
+    post: fullPost(),
+    ...overrides,
+  };
 }

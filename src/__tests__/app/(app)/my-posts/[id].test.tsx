@@ -99,11 +99,17 @@ describe('offers', () => {
     expect(screen.queryByTestId('offers-empty')).toBeNull();
   });
 
-  it('says "Chat is coming soon" when a message bubble is tapped', async () => {
+  it("opens the offer's chat from its message bubble", async () => {
     await openPost(() => ({ post: fullPost() }), () => offersPage(three));
     await fireEvent.press(await screen.findByLabelText('Chat with Tunde B.'));
-    expect(await screen.findByText('Chat is coming soon')).toBeOnTheScreen();
-    expect(screen.getByTestId('toast-icon-message', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/chats/c-o3');
+  });
+
+  it('says so when an offer has no chat to open', async () => {
+    const old = offerSummary('o9', { conversationId: null, shopper: { id: 'u9', name: 'Ife K.', avatarUrl: null } });
+    await openPost(() => ({ post: fullPost() }), () => offersPage([old]));
+    await fireEvent.press(await screen.findByLabelText('Chat with Ife K.'));
+    expect(await screen.findByText('This offer has no chat yet.')).toBeOnTheScreen();
   });
 
   it('loads the next 20 when the list reaches the end', async () => {

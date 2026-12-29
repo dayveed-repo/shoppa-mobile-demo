@@ -52,3 +52,28 @@ export async function pickImage(): Promise<{ image: ImageFile } | { error: strin
   if (result.canceled || !result.assets?.[0]) return null;
   return checkImage(result.assets[0]);
 }
+
+/**
+ * Opens the photo library for up to `limit` photos at once, no crop (chat
+ * photos). Each is checked like `pickImage`; the first problem is returned as
+ * `error` beside the photos that passed. Resolves null if the user cancels.
+ */
+export async function pickImages(limit: number): Promise<{ images: ImageFile[]; error: string | null } | null> {
+  if (limit < 1) return null;
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsMultipleSelection: true,
+    selectionLimit: limit,
+    orderedSelection: true,
+    quality: 0.8,
+  });
+  if (result.canceled || !result.assets?.length) return null;
+  const images: ImageFile[] = [];
+  let error: string | null = null;
+  for (const asset of result.assets.slice(0, limit)) {
+    const checked = checkImage(asset);
+    if ('image' in checked) images.push(checked.image);
+    else error ??= checked.error;
+  }
+  return { images, error };
+}

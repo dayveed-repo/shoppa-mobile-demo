@@ -8,6 +8,8 @@ import { Text } from 'react-native';
 import AppLayout from '../src/app/(app)/_layout';
 import TabsLayout from '../src/app/(app)/(tabs)/_layout';
 import AccountTab from '../src/app/(app)/(tabs)/account';
+import Chat from '../src/app/(app)/chats/[id]';
+import ChatsLayout from '../src/app/(app)/chats/_layout';
 import PostTab from '../src/app/(app)/(tabs)/index';
 import MessagesTab from '../src/app/(app)/(tabs)/messages';
 import ShopTab from '../src/app/(app)/(tabs)/shop';
@@ -133,6 +135,8 @@ export async function renderAuthApp({ signedIn = false, draft, postDraft, initia
       '(app)/my-posts/_layout': MyPostsLayout,
       '(app)/my-posts/index': MyPosts,
       '(app)/my-posts/[id]': MyPost,
+      '(app)/chats/_layout': ChatsLayout,
+      '(app)/chats/[id]': Chat,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
       '(auth)/signup/phone': SignupPhone,
