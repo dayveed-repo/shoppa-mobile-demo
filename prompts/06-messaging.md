@@ -1,6 +1,6 @@
 # 06. Realtime messaging between buyer and shopper
 
-Status: approved
+Status: done
 Branch: feature/messaging
 Date: 2026-12-28
 
@@ -78,4 +78,23 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Closed 2026-12-29 on `feature/messaging`.
+
+1. **Chat data and socket** (commit `99fca9c`): `socket.io-client`; `chat-api.ts`, `chat-time.ts`, `chat-cache.ts`, the four query hooks, `SocketProvider` in the `(app)` layout, `src/lib/socket.ts`, and `api.renewSession()` in `src/lib/api.ts` for the socket's token renewal.
+2. **Messages tab** (commit `88a8fe0`): `ConversationRow`, the `unread` token, the Messages tab list and the tab dot (`MainTabBar` `dots`).
+3. and 4. **Chat screen and sending** (one commit, `52e0233`, because the chat screen holds both the view and the message box): `(app)/chats/_layout` and `[id]`, `ChatHeader`, `MessageBubble`, `DayLabel`, `Composer`, `PhotoStrip`, `useMarkRead`, `useSendMessage`, `useMessagePhotos`, `pickImages`, `uuid`, `useAppActive`; the Messages tab rows and offer bubbles open the chat.
+5. **Docs**: AGENTS.md (realtime library, `unread`, chat rules, socket test mock, planned Maestro flow, lint note); this Result.
+
+Differences from the plan:
+
+- **Token renewal for the socket:** the API client had no way to renew outside a request, so it gained `renewSession()` (same rules: a refused refresh ends the session, being offline doesn't).
+- **Bubble times** are 12 px (`caption`): Figma's 10 px has no type token. Raise it if a 10 px token is wanted.
+- **Icons:** `check-double`, `clock` and `refresh` added to `assets/icons` from the approved mockup (ticks, sending, photo Retry).
+- **Offers without a chat** (none should exist; `conversationId` is nullable in the API) show "This offer has no chat yet." instead of opening nothing.
+- **`ShopperAvatar`** gained `size="sm"` for the 43 × 32 header oval.
+- **Tests:** `jest.setup.js` sets `EXPO_PUBLIC_API_URL`, and the login test now puts it back instead of deleting it, since every signed-in screen opens the socket.
+- **Backend fix found while testing in Postman:** `GET /me/conversations` failed with Prisma P2028 against the Neon dev database (2 s to start a transaction wasn't enough after it slept). Fixed in the backend (`e0e6bd1`): transactions get 10 s to start and 15 s to run.
+
+Checks at close: type check, 426 unit tests in 65 files, and the Android bundle pass. Lint not run (`expo lint` would install ESLint). Not yet confirmed on the user's iPhone; that needs the backend's `20261228210000_add_message_read_and_photos` migration on the dev database.
+
+Left for later: push notifications (needs a development build), blocking, cancelled offers, payments behind "Make Payment", opening a photo full screen, typing and online status, and the Maestro flow above.
