@@ -19,9 +19,16 @@ export default function RootLayout() {
 
   useEffect(() => listenToAppFocus(), []);
 
-  // Keep the splash screen up until fonts are ready. If loading fails, render
-  // anyway: text falls back to the system font rather than blocking the app.
-  if (!loaded && !error) {
+  // The native splash (plain purple) stays up until fonts are ready; the
+  // animated launch splash in RootNavigator takes over in the same purple.
+  const fontsSettled = loaded || Boolean(error);
+  useEffect(() => {
+    if (fontsSettled) SplashScreen.hideAsync();
+  }, [fontsSettled]);
+
+  // If loading fails, render anyway: text falls back to the system font
+  // rather than blocking the app.
+  if (!fontsSettled) {
     return null;
   }
 

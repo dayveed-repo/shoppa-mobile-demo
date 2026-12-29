@@ -73,9 +73,17 @@ type Options = {
   /** Start the create-post flow with this draft instead of the Post tab's params. */
   postDraft?: Partial<PostDraft>;
   initialUrl?: string;
+  /** Draw the launch splash, as on a real app start. Off by default so screens are tappable at once. */
+  launch?: boolean;
 };
 
-export async function renderAuthApp({ signedIn = false, draft, postDraft, initialUrl = '/' }: Options = {}) {
+export async function renderAuthApp({
+  signedIn = false,
+  draft,
+  postDraft,
+  initialUrl = '/',
+  launch = false,
+}: Options = {}) {
   store.__reset();
   resetTokenCacheForTests();
   if (signedIn) {
@@ -88,7 +96,7 @@ export async function renderAuthApp({ signedIn = false, draft, postDraft, initia
     return (
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <RootNavigator />
+          <RootNavigator launch={launch} />
         </SessionProvider>
       </QueryClientProvider>
     );
