@@ -1,6 +1,6 @@
 # 07. Splash and onboarding
 
-Status: approved
+Status: done
 Branch: feature/splash
 Date: 2026-12-29
 
@@ -201,4 +201,22 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Closed 2026-12-29 on `feature/splash`.
+
+1. **Onboarding screen, still** (commit `9137490`): `(auth)/onboarding.tsx`, `FlowerField`, `flower-paths.ts`, `onboarding-copy.ts`, the photo from Figma, onboarding as the `(auth)` anchor inside the `!endedMessage` guard, coming-soon toasts.
+2. **Launch splash** (commit `66fe290`): `app.json` launch screen plain purple, `splash-icon.png` deleted, `launch-timeline.ts`, `LaunchProvider` / `useLaunch`, `LaunchSplash`; the native splash hides after fonts.
+3. **Build-in and drift** (commit `3f8144c`): `Reveal`, the animated `FlowerField`, onboarding's staged build-in and its bag anchor.
+4. **Docs**: AGENTS.md (launch and onboarding rules, structure, guard note, test notes, planned Maestro flow); this Result.
+
+Differences from the plan:
+
+- **Route name:** `(auth)/onboarding`, not `(auth)/index`, which would clash with the Post tab at `/`.
+- **Back button on Sign up and Log in:** `AuthScreen` asked the router before the push had landed, so the button never showed. It now asks its own navigator again once the screen is focused.
+- **"Sign up" after an ended session:** clearing the message resets the signed-out stack to onboarding, so Log in now opens sign-up after that reset (on top of onboarding, so back works).
+- **Splash position:** the logo lands on onboarding's measured bag rather than a fixed 15 px move, so it lines up on every screen size; 15 px is the fallback.
+- **Flower drift** goes one way and back (up to 6 px and 6°), not ±6 either side.
+- **Screen tests** start with the splash off (`RootNavigator`'s `launch` setting); only the launch tests turn it on.
+
+Checks at close: type check, 445 unit tests in 69 files, and the Android bundle pass. Lint not run (`expo lint` would install ESLint). Not yet confirmed on the user's iPhone: motion, the circle reveal and Reduce Motion still need a look in Expo Go, and the plain purple launch screen only shows in a real build.
+
+Left for later: real Apple and Google sign-in; terms and privacy pages; the app icon and Android adaptive icon (still Expo's); haptics; the Maestro flow above.
