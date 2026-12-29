@@ -8,9 +8,11 @@ import { apiError, POST_TAB_GREETING, renderAuthApp, stubApi, user } from '../..
 const store = SecureStore as unknown as { __store: Map<string, string> };
 const auth = { accessToken: 'a2', refreshToken: 'r2', user };
 
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 afterEach(() => {
   jest.restoreAllMocks();
-  delete process.env.EXPO_PUBLIC_API_URL;
+  // Back to the address jest.setup.js gives every test (the chat socket reads it).
+  process.env.EXPO_PUBLIC_API_URL = API_URL;
 });
 
 async function openLogin() {

@@ -153,3 +153,33 @@ it('rejects with a TimeoutError when the server is too slow', async () => {
   await check;
   jest.useRealTimers();
 });
+
+describe('renewSession (for the chat socket)', () => {
+  it('swaps the refresh token for a new pair', async () => {
+    const { client, calls, tokens } = setup([json(200, { accessToken: 'a2', refreshToken: 'r2' })]);
+    await expect(client.renewSession()).resolves.toBe(true);
+    expect(calls[0].url).toBe('http://api.test/auth/refresh');
+    expect(calls[0].init.body).toBe('{"refreshToken":"r1"}');
+    expect(tokens()).toEqual({ accessToken: 'a2', refreshToken: 'r2' });
+  });
+
+  it('ends the session when the refresh is refused', async () => {
+    const { client, onSessionEnded, tokens } = setup([json(401, { message: 'Your session has ended.' })]);
+    await expect(client.renewSession()).resolves.toBe(false);
+    expect(tokens()).toBeNull();
+    expect(onSessionEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the session when offline', async () => {
+    const { client, onSessionEnded, tokens } = setup([new TypeError('Network request failed')]);
+    await expect(client.renewSession()).resolves.toBe(false);
+    expect(tokens()).toEqual({ accessToken: 'a1', refreshToken: 'r1' });
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when signed out', async () => {
+    const { client, calls } = setup([], null);
+    await expect(client.renewSession()).resolves.toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+});

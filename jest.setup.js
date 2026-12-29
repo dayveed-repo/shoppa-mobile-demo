@@ -17,3 +17,10 @@ jest.mock('expo-file-system', () => require('./test/file-system-mock'));
 
 // Location is native; tests use jest.fn()s that start with location off (test/location-mock.js).
 jest.mock('expo-location', () => require('./test/location-mock'));
+
+// Sockets are network; tests use a fake that a test can drive as the server
+// (test/socket-mock.js).
+jest.mock('socket.io-client', () => require('./test/socket-mock'));
+
+// The API address (src/lib/config.ts); the chat socket reads it on mount.
+process.env.EXPO_PUBLIC_API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://api.test';

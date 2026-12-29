@@ -141,7 +141,28 @@ export function createApiClient(options: ClientOptions) {
     return body as T;
   }
 
-  return { request };
+  /**
+   * Renews the token pair outside a request: the chat socket calls it when
+   * the server refuses or drops it for an expired token. True when there's a
+   * fresh access token to reconnect with. A refused refresh ends the session
+   * like a request's would; being offline just answers false.
+   */
+  async function renewSession(): Promise<boolean> {
+    const tokens = await options.getTokens();
+    if (!tokens) return false;
+    let renewed: Tokens | null;
+    try {
+      renewed = await renew(tokens);
+    } catch {
+      return false;
+    }
+    if (renewed) return true;
+    await options.clearTokens();
+    options.onSessionEnded();
+    return false;
+  }
+
+  return { request, renewSession };
 }
 
 let sessionEndedHandler: () => void = () => {};
