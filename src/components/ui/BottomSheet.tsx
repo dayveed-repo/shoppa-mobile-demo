@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   runOnJS,
@@ -27,10 +27,29 @@ export type BottomSheetProps = {
 
 const DURATION = 280;
 
+/*
+ * How many sheets are on screen, including one still sliding away. iOS can
+ * present only one modal at a time: opening a sheet while another is closing
+ * leaves an invisible modal that swallows every touch (the app "freezes").
+ * So a sheet asked to open waits until the others are gone, then slides up.
+ */
+let sheetsShown = 0;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const getSheetsShown = () => sheetsShown;
+function changeSheetsShown(by: number) {
+  sheetsShown += by;
+  listeners.forEach((listener) => listener());
+}
+
 /**
  * The white sheet that slides up over a dimmed screen (Figma: "Modal" on the
  * Create Account screens). The dim is the `overlay` token. Reduce Motion
- * swaps the slide for a fade.
+ * swaps the slide for a fade. Going from one sheet to another (Pay → Top up)
+ * closes the first, then opens the second once it has gone.
  */
 export function BottomSheet({
   visible,
@@ -46,9 +65,18 @@ export function BottomSheet({
   const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
+  const shown = useSyncExternalStore(subscribe, getSheetsShown);
+  // Already open, or nothing else on screen: show now. Otherwise wait.
+  const show = visible && (mounted || shown === 0);
 
   useEffect(() => {
-    if (visible) {
+    if (!mounted) return;
+    changeSheetsShown(1);
+    return () => changeSheetsShown(-1);
+  }, [mounted]);
+
+  useEffect(() => {
+    if (show) {
       setMounted(true);
       progress.value = withTiming(1, { duration: DURATION });
     } else {
@@ -56,7 +84,7 @@ export function BottomSheet({
         if (finished) runOnJS(setMounted)(false);
       });
     }
-  }, [visible, progress]);
+  }, [show, progress]);
 
   const dimStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   const sheetStyle = useAnimatedStyle(() =>

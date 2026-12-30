@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import { BottomSheet } from './BottomSheet';
 
@@ -75,4 +76,46 @@ it('keeps screen readers on the sheet, not the dimmed screen', async () => {
   );
   expect(screen.queryByTestId('sheet-dim')).toBeNull();
   expect(screen.getAllByLabelText('Close')).toHaveLength(1);
+});
+
+describe('one sheet at a time (iOS shows one modal at a time)', () => {
+  // Hold each slide until the test says it has finished.
+  let finishSlides: () => void;
+  beforeEach(() => {
+    const pending: (() => void)[] = [];
+    finishSlides = () => pending.splice(0).forEach((finish) => finish());
+    jest
+      .spyOn(Reanimated, 'withTiming')
+      .mockImplementation((value: unknown, _config: unknown, callback?: (finished: boolean) => void) => {
+        if (callback) pending.push(() => callback(true));
+        return value as number;
+      });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  function Two({ second }: { second: boolean }) {
+    return (
+      <>
+        <BottomSheet visible={!second} onClose={() => {}}>
+          <Text>Pay</Text>
+        </BottomSheet>
+        <BottomSheet visible={second} onClose={() => {}}>
+          <Text>Top up</Text>
+        </BottomSheet>
+      </>
+    );
+  }
+
+  it('opens the next sheet only once the closing one has gone', async () => {
+    const { rerender } = await render(<Two second={false} />);
+    expect(screen.getByText('Pay')).toBeTruthy();
+
+    await rerender(<Two second />);
+    expect(screen.getByText('Pay')).toBeTruthy(); // still sliding away
+    expect(screen.queryByText('Top up')).toBeNull();
+
+    await act(() => finishSlides());
+    expect(screen.queryByText('Pay')).toBeNull();
+    expect(screen.getByText('Top up')).toBeTruthy();
+  });
 });
