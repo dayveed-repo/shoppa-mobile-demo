@@ -10,7 +10,7 @@ import { PressScale } from './PressScale';
 import { Text } from './Text';
 import { usePendingPress } from './usePendingPress';
 
-export type ButtonVariant = 'primary' | 'white' | 'glass' | 'soft';
+export type ButtonVariant = 'primary' | 'white' | 'glass' | 'soft' | 'danger-outline';
 
 type ColorToken = keyof typeof colors;
 
@@ -22,6 +22,13 @@ const variants: Record<
   white: { box: 'bg-white', disabledBox: 'bg-white opacity-40', text: 'text-ink-strong', content: 'ink-strong' },
   glass: { box: 'bg-white/25', disabledBox: 'bg-white/25 opacity-40', text: 'text-white', content: 'white' },
   soft: { box: 'bg-primary-soft', disabledBox: 'bg-primary-soft opacity-40', text: 'text-primary', content: 'primary' },
+  // Figma Account "Logout": white with a thin grey edge and red words.
+  'danger-outline': {
+    box: 'border border-grey-50 bg-white',
+    disabledBox: 'border border-grey-50 bg-white opacity-40',
+    text: 'text-danger',
+    content: 'danger',
+  },
 };
 
 export type ButtonProps = {
