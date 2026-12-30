@@ -29,18 +29,21 @@ it('lists posts with category, date, budget, item count, status and address on o
     postsPage([
       postSummary('a', { category: 'Building Materials', itemCount: 1 }),
       postSummary('b', { status: 'COMPLETED', budgetAmount: 1_250_050 }),
+      postSummary('c', { status: 'IN_PROGRESS' }),
     ]),
   );
 
   const row = await screen.findByTestId('post-row-a');
   expect(row).toBeOnTheScreen();
   expect(screen.getByText('Building Materials')).toHaveProp('numberOfLines', 1);
-  expect(screen.getAllByText(formatPostDate('2026-12-28T13:24:00.000Z'))).toHaveLength(2);
+  expect(screen.getAllByText(formatPostDate('2026-12-28T13:24:00.000Z'))).toHaveLength(3);
   expect(screen.getByText('₦50,000 · 1 item')).toBeOnTheScreen();
   expect(screen.getByText('₦12,500.50 · 4 items')).toBeOnTheScreen();
   expect(screen.getAllByText('National Theatre, Iganmu, Lagos')[0]).toHaveProp('numberOfLines', 1);
   expect(screen.getByTestId('status-OPEN')).toBeOnTheScreen();
   expect(screen.getByTestId('status-COMPLETED')).toHaveTextContent('Completed');
+  expect(screen.getByTestId('status-IN_PROGRESS')).toHaveTextContent('In progress');
+  expect(screen.getByTestId('post-row-c').props.accessibilityLabel).toMatch(/, in progress, /);
 });
 
 it('asks for each filter and shows its own empty message', async () => {
@@ -52,6 +55,11 @@ it('asks for each filter and shows its own empty message', async () => {
 
   await fireEvent.press(screen.getByTestId('filter-OPEN'));
   expect(await screen.findByText('No open posts')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId('filter-IN_PROGRESS'));
+  expect(await screen.findByText('Nothing in progress')).toBeOnTheScreen();
+  expect(
+    screen.getByText('Posts you’ve paid a shopper for show here until you confirm delivery.'),
+  ).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('filter-COMPLETED'));
   expect(await screen.findByText('No completed posts yet')).toBeOnTheScreen();
   expect(screen.queryByText('Post a list')).toBeNull();
@@ -61,7 +69,19 @@ it('asks for each filter and shows its own empty message', async () => {
   expect(paths(request)).toEqual([
     '/me/posts?page=1&limit=20',
     '/me/posts?page=1&limit=20&status=OPEN',
+    '/me/posts?page=1&limit=20&status=IN_PROGRESS',
     '/me/posts?page=1&limit=20&status=COMPLETED',
+  ]);
+});
+
+it('lists the tabs in order: All, Open, In progress, Completed', async () => {
+  await openMyPosts(() => postsPage([]));
+  await screen.findByText('No posts yet');
+  expect(screen.getAllByRole('tab').map((tab) => tab.props.testID)).toEqual([
+    'filter-ALL',
+    'filter-OPEN',
+    'filter-IN_PROGRESS',
+    'filter-COMPLETED',
   ]);
 });
 

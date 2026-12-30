@@ -46,3 +46,19 @@ it('keeps a long name to one line', async () => {
   );
   expect(screen.getByText('Oluwaseyifunmi A.')).toHaveProp('numberOfLines', 1);
 });
+
+it('shows no tag on a pending offer', async () => {
+  await render(<OfferRow offer={offerSummary('o1')} onMessage={() => {}} />);
+  expect(screen.queryByTestId(/^offer-status-/)).toBeNull();
+});
+
+it.each([
+  ['IN_PROGRESS', 'In progress'],
+  ['DECLINED', 'Declined'],
+  ['COMPLETED', 'Completed'],
+] as const)('tags a %s offer "%s" and says so to screen readers', async (status, label) => {
+  await render(<OfferRow offer={offerSummary('o1', { status })} onMessage={() => {}} />);
+  expect(screen.getByTestId(`offer-status-${status}`)).toHaveTextContent(label);
+  const date = formatPostDate('2026-12-28T15:02:00.000Z');
+  expect(screen.getByLabelText(`Adamu G. offered ₦48,500, ${date}, ${label.toLowerCase()}`)).toBeOnTheScreen();
+});

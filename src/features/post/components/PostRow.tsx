@@ -8,7 +8,7 @@ import { formatMoney } from '../money';
 import type { PostSummary } from '../post-api';
 
 import { BagBadge } from './BagBadge';
-import { StatusChip } from './StatusChip';
+import { POST_STATUS_LOOK, StatusChip } from './StatusChip';
 
 export const itemCountLabel = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
@@ -25,7 +25,7 @@ export function PostRow({ post, onPress }: { post: PostSummary; onPress: () => v
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${post.category}, ${budget}, ${items}, ${post.status === 'OPEN' ? 'open' : 'completed'}, ${date}`}
+      accessibilityLabel={`${post.category}, ${budget}, ${items}, ${POST_STATUS_LOOK[post.status].label.toLowerCase()}, ${date}`}
       testID={`post-row-${post.id}`}
       className="flex-row gap-3 border-b border-grey-25 px-5 py-4"
     >

@@ -11,6 +11,10 @@ const LOOK: Record<Exclude<OfferStatus, 'PENDING'>, { label: string; box: string
   COMPLETED: { label: 'Completed', box: 'bg-grey-25', text: 'text-grey-300' },
 };
 
+export const OFFER_STATUS_LABEL = Object.fromEntries(
+  Object.entries(LOOK).map(([status, look]) => [status, look.label]),
+) as Record<Exclude<OfferStatus, 'PENDING'>, string>;
+
 /** An offer's status as a small pill; a pending offer shows none (prompts/08-wallet-payments.md). */
 export function OfferStatusTag({ status }: { status: OfferStatus }) {
   if (status === 'PENDING') return null;

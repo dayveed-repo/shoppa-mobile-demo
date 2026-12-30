@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { PressScale } from '@/components/ui/PressScale';
 import { Text } from '@/components/ui/Text';
@@ -9,6 +9,7 @@ import type { PostFilter } from '../post-api';
 export const POST_FILTERS: { value: PostFilter; label: string }[] = [
   { value: 'ALL', label: 'All' },
   { value: 'OPEN', label: 'Open' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
   { value: 'COMPLETED', label: 'Completed' },
 ];
 
@@ -17,10 +18,16 @@ type FilterTabsProps = {
   onChange: (value: PostFilter) => void;
 };
 
-/** All / Open / Completed above My posts (mockup A2). */
+/** All / Open / In progress / Completed above My posts (mockup A2); scrolls sideways on narrow phones. */
 export function FilterTabs({ value, onChange }: FilterTabsProps) {
   return (
-    <View className="flex-row gap-2 px-5" accessibilityRole="tablist">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerClassName="gap-2 px-5"
+      accessibilityRole="tablist"
+      testID="filter-tabs"
+    >
       {POST_FILTERS.map((filter) => {
         const selected = filter.value === value;
         return (
@@ -39,6 +46,6 @@ export function FilterTabs({ value, onChange }: FilterTabsProps) {
           </PressScale>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
