@@ -2,8 +2,7 @@ import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 
-/** The API keeps addresses to 200 characters. */
-const ADDRESS_MAX = 200;
+import { ADDRESS_MAX } from './rules';
 
 export type CurrentLocation =
   | { status: 'checking' }

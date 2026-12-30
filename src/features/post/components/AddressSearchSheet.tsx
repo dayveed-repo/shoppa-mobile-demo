@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, fontSize } from '@/theme/tokens';
 
 import { matchesQuery, searchAddresses } from '../addresses';
-import type { CurrentLocation } from '../use-current-location';
+import type { CurrentLocation } from '@/features/address/use-current-location';
 import { AddressOption } from './AddressOption';
 import { CurrentLocationOption } from './CurrentLocationOption';
 

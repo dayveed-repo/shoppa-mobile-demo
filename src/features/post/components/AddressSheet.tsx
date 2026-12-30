@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 
 import { FIXED_ADDRESSES } from '../addresses';
-import type { CurrentLocation } from '../use-current-location';
+import type { CurrentLocation } from '@/features/address/use-current-location';
 import { AddressOption } from './AddressOption';
 import { CurrentLocationOption } from './CurrentLocationOption';
 

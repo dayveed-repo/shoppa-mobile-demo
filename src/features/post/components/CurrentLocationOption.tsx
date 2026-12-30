@@ -1,4 +1,4 @@
-import type { CurrentLocation } from '../use-current-location';
+import type { CurrentLocation } from '@/features/address/use-current-location';
 import { AddressOption } from './AddressOption';
 
 export type CurrentLocationOptionProps = {

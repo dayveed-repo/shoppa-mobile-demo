@@ -7,7 +7,7 @@ import { AddressSearchSheet } from '@/features/post/components/AddressSearchShee
 import { AddressSheet } from '@/features/post/components/AddressSheet';
 import { PostStepScreen } from '@/features/post/components/PostStepScreen';
 import { usePostDraft } from '@/features/post/post-draft';
-import { useCurrentLocation } from '@/features/post/use-current-location';
+import { useCurrentLocation } from '@/features/address/use-current-location';
 
 type Sheet = 'none' | 'list' | 'search';
 
