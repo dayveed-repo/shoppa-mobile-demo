@@ -59,6 +59,7 @@ it('posts the draft as JSON and shows the success screen', async () => {
     method: 'POST',
     path: '/posts',
     body: {
+      clientId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       category: 'Grocery (food stuffs)',
       note: 'Help me blend the pepper all together.',
       budget: 50_000,
@@ -86,9 +87,9 @@ it('shows "Posting…" and ignores a second tap while it posts', async () => {
   expect(await screen.findByText('Posted successfully!')).toBeOnTheScreen();
 });
 
-it('shows the error above the button and lets the buyer try again', async () => {
+it('shows the error above the button and lets the buyer try again, as the same post', async () => {
   let calls = 0;
-  stubApi({
+  const request = stubApi({
     '/posts': () => {
       calls += 1;
       if (calls === 1) throw apiError(500, 'Internal server error');
@@ -103,6 +104,10 @@ it('shows the error above the button and lets the buyer try again', async () => 
 
   await fireEvent.press(screen.getByTestId('post-submit'));
   expect(await screen.findByText('Posted successfully!')).toBeOnTheScreen();
+  // The API counts a repeated clientId once, so a lost answer can't make two posts.
+  const ids = request.mock.calls.filter(([call]) => call.path === '/posts').map(([call]) => (call.body as { clientId: string }).clientId);
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
 });
 
 it('sends the buyer back to retry a photo the API refused', async () => {

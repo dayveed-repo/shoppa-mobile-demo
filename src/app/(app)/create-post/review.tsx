@@ -20,6 +20,7 @@ import {
 import { createPost, postKeys, toCreatePostBody } from '@/features/post/post-api';
 import { usePostDraft } from '@/features/post/post-draft';
 import { getErrorMessage, getFieldErrors } from '@/lib/errors';
+import { useRequestId } from '@/lib/use-request-id';
 
 const ITEM_PHOTO_FIELD = /^items\.(\d+)\.imageUrl$/;
 
@@ -28,8 +29,10 @@ export default function ReviewStep() {
   const { draft, updateItem } = usePostDraft();
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
-  // No automatic retry: a post sent twice would be listed twice (the API has
-  // no idempotency key yet). The buyer retries with the button.
+  // The post carries a clientId made on the first press and reused when the
+  // buyer tries the same post again, so the API saves it once even if an
+  // answer was lost. Retries stay with the button, as before.
+  const requestId = useRequestId();
   const mutation = useMutation({ mutationFn: createPost, retry: false });
 
   const budgetAmount = toMinorUnits(draft.budget ?? 0);
@@ -39,7 +42,9 @@ export default function ReviewStep() {
   async function post() {
     setError(null);
     try {
-      const created = await mutation.mutateAsync(toCreatePostBody(draft));
+      const body = toCreatePostBody(draft);
+      const created = await mutation.mutateAsync({ ...body, clientId: requestId.idFor(body) });
+      requestId.reset();
       // The new post opens without a fetch; My posts and the Post tab line refetch.
       queryClient.setQueryData(postKeys.detail(created.id), created);
       void queryClient.invalidateQueries({ queryKey: postKeys.mine });

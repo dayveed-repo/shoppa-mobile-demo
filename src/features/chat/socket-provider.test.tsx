@@ -3,9 +3,10 @@ import { act, render } from '@testing-library/react-native';
 import { AppState, Text } from 'react-native';
 import * as socketIo from 'socket.io-client';
 
-import { conversation, conversationsPage, message } from '../../../test/chat-fixtures';
+import { conversation, conversationDetail, conversationsPage, message } from '../../../test/chat-fixtures';
+import { order } from '../../../test/order-fixtures';
 
-import { chatKeys, type ConversationsPage } from './chat-api';
+import { chatKeys, type ConversationDetail, type ConversationsPage } from './chat-api';
 import { SocketProvider } from './socket-provider';
 
 type FakeSocket = {
@@ -53,6 +54,15 @@ it('writes a new message into the cache', async () => {
   await act(() => socket.__emit('message:new', { conversationId: 'b', message: message('m-new') }));
   const rows = queryClient.getQueryData<InfiniteData<ConversationsPage>>(chatKeys.list)!.pages[0].conversations;
   expect(rows.map((c) => c.id)).toEqual(['b', 'a']);
+});
+
+it('puts an order update on its chat', async () => {
+  const { socket, queryClient } = await renderProvider();
+  queryClient.setQueryData(chatKeys.detail('c1'), conversationDetail());
+  await act(() => socket.__emit('order:updated', { conversationId: 'c1', order: order() }));
+  const chat = queryClient.getQueryData<ConversationDetail>(chatKeys.detail('c1'))!;
+  expect(chat.order?.id).toBe('ord1');
+  expect(chat.offer.status).toBe('IN_PROGRESS');
 });
 
 it('disconnects in the background and reloads chats after reconnecting', async () => {

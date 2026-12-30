@@ -72,11 +72,14 @@ export function paymentTypeFor(count: 2 | 3): PaymentType {
   return count === 2 ? 'TWO_INSTALMENTS' : 'THREE_INSTALMENTS';
 }
 
-/** Equal parts that add up exactly; leftover kobo go on the earliest payments. */
+/**
+ * Equal parts that add up exactly: each rounded down, the last takes what's
+ * left (the API's rule since 2026-12-29; posts made before keep their stored
+ * split, which the API returns).
+ */
 export function splitAmount(total: number, parts: number): number[] {
   const base = Math.floor(total / parts);
-  const extra = total - base * parts;
-  return Array.from({ length: parts }, (_, index) => base + (index < extra ? 1 : 0));
+  return Array.from({ length: parts }, (_, index) => (index === parts - 1 ? total - base * (parts - 1) : base));
 }
 
 const ORDINALS = ['1st', '2nd', '3rd'];

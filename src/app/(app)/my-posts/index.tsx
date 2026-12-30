@@ -21,6 +21,11 @@ import { colors } from '@/theme/tokens';
 const EMPTY: Record<PostFilter, Omit<EmptyStateProps, 'action'>> = {
   ALL: { icon: 'bag', title: 'No posts yet', message: 'Post a shopping list and shoppers will send you offers.' },
   OPEN: { icon: 'bag', title: 'No open posts', message: 'Posts waiting for offers show here.' },
+  IN_PROGRESS: {
+    icon: 'money-hand',
+    title: 'Nothing in progress',
+    message: 'Posts you’ve paid a shopper for show here until you confirm delivery.',
+  },
   COMPLETED: { icon: 'check-circle', title: 'No completed posts yet', message: 'Posts you’ve finished show here.' },
 };
 

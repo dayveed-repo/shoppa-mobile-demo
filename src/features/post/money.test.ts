@@ -51,8 +51,8 @@ describe('budget input', () => {
 describe('instalments', () => {
   it('splits exactly, with leftover kobo on the earliest payments', () => {
     expect(splitAmount(5_000_000, 2)).toEqual([2_500_000, 2_500_000]);
-    expect(splitAmount(5_000_000, 3)).toEqual([1_666_667, 1_666_667, 1_666_666]);
-    expect(splitAmount(100, 3)).toEqual([34, 33, 33]);
+    expect(splitAmount(5_000_000, 3)).toEqual([1_666_666, 1_666_666, 1_666_668]);
+    expect(splitAmount(100, 3)).toEqual([33, 33, 34]);
     for (const parts of [2, 3]) {
       expect(splitAmount(123_457, parts).reduce((a, b) => a + b, 0)).toBe(123_457);
     }

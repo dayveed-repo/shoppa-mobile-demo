@@ -1,5 +1,6 @@
 import { File } from 'expo-file-system';
 
+import type { Order } from '@/features/order/order-api';
 import type { Currency } from '@/features/post/money';
 import type { OfferStatus, Post } from '@/features/post/post-api';
 import { api } from '@/lib/api';
@@ -48,6 +49,8 @@ export type ConversationDetail = {
     currency: Currency;
     status: OfferStatus;
   };
+  /** Null until the buyer pays the offer. */
+  order: Order | null;
   post: Post;
 };
 

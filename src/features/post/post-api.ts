@@ -24,6 +24,8 @@ export function uploadItemImage(photo: ImageFile) {
 
 /** What POST /posts takes (backend src/posts/posts.schemas.ts). Budget in whole naira. */
 export type CreatePostBody = {
+  /** Made once per post and reused on a retry, so a post sent twice is saved once. */
+  clientId?: string;
   category: string;
   note: string;
   budget: number;
@@ -32,8 +34,8 @@ export type CreatePostBody = {
   items: { name: string; imageUrl?: string }[];
 };
 
-/** Post statuses (backend PostStatus). Nothing sets COMPLETED yet. */
-export type PostStatus = 'OPEN' | 'COMPLETED';
+/** Post statuses (backend PostStatus): IN_PROGRESS once an offer is paid, COMPLETED once delivery is confirmed. */
+export type PostStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED';
 
 /** What the API returns. Amounts are in the currency's smallest unit (kobo). */
 export type Post = {
@@ -65,7 +67,7 @@ export function toCreatePostBody(draft: PostDraft): CreatePostBody {
   };
 }
 
-/** POST /posts answers `{ post }`. */
+/** POST /posts answers `{ post }` (201, or 200 for a repeated `clientId`). */
 export function createPost(body: CreatePostBody) {
   return api.request<{ post: Post }>({ method: 'POST', path: '/posts', body }).then((res) => res.post);
 }
@@ -127,7 +129,11 @@ export function fetchMyPost(id: string) {
   return api.request<{ post: Post }>({ path: `/me/posts/${encodeURIComponent(id)}` }).then((res) => res.post);
 }
 
-export type OfferStatus = 'PENDING';
+/**
+ * Offer statuses (backend OfferStatus): IN_PROGRESS once the buyer pays it,
+ * DECLINED when they pay another offer on the post, COMPLETED once delivery is confirmed.
+ */
+export type OfferStatus = 'PENDING' | 'IN_PROGRESS' | 'DECLINED' | 'COMPLETED';
 
 /** One offer on the buyer's post (backend `toOfferSummary`). Price in the smallest unit. */
 export type OfferSummary = {

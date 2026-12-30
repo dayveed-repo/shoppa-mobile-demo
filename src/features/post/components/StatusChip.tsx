@@ -7,6 +7,7 @@ import type { PostStatus } from '../post-api';
 
 const LOOK: Record<PostStatus, { label: string; box: string; text: string }> = {
   OPEN: { label: 'Open', box: 'bg-primary-soft', text: 'text-primary' },
+  IN_PROGRESS: { label: 'In progress', box: 'bg-primary', text: 'text-white' },
   COMPLETED: { label: 'Completed', box: 'bg-grey-25', text: 'text-grey-300' },
 };
 

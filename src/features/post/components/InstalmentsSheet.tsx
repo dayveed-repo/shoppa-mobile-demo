@@ -132,7 +132,7 @@ export function InstalmentsSheet({ visible, budgetAmount, paymentType, onClose, 
             ))}
             <Text variant="caption" weight="regular" className="text-grey-300">
               {`Total ${formatMoney(budgetAmount)}. ${
-                uneven ? 'The extra kobo go on the first payments.' : 'Shoppers see this when they make an offer.'
+                uneven ? 'The extra kobo go on the last payment.' : 'Shoppers see this when they make an offer.'
               }`}
             </Text>
           </View>

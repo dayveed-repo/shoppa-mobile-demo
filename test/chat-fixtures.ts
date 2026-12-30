@@ -63,6 +63,7 @@ export function conversationDetail(overrides: Partial<ConversationDetail> = {}):
     role: 'BUYER',
     other: { id: 'shopper-1', name: 'Adamu G.', avatarUrl: null },
     offer: { id: 'o1', priceAmount: 4_850_000, currency: 'NGN', status: 'PENDING' },
+    order: null,
     post: fullPost(),
     ...overrides,
   };

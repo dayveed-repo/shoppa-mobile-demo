@@ -74,15 +74,15 @@ it('with instalments on, Continue waits for 2 or 3 and shows the split', async (
   expect(await screen.findByText('Add a delivery address')).toBeOnTheScreen();
 });
 
-it('puts the extra kobo on the first payments when 3 does not divide evenly', async () => {
+it('puts the extra kobo on the last payment when 3 does not divide evenly', async () => {
   await openBudget(50_000);
   await fireEvent.press(screen.getByTestId('budget-continue'));
   const sheet = within(screen.getByTestId('instalments-sheet'));
   await fireEvent(sheet.getByTestId('instalments-toggle'), 'valueChange', true);
   await fireEvent.press(sheet.getByTestId('instalments-3'));
   const split = within(sheet.getByTestId('instalments-split'));
-  expect(split.getAllByText('₦16,666.67')).toHaveLength(2);
-  expect(split.getByText('₦16,666.66')).toBeOnTheScreen();
+  expect(split.getAllByText('₦16,666.66')).toHaveLength(2);
+  expect(split.getByText('₦16,666.68')).toBeOnTheScreen();
   expect(split.getByText('3rd payment')).toBeOnTheScreen();
 });
 
