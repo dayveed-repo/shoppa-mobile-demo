@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { PressScale } from '@/components/ui/PressScale';
 import { Text } from '@/components/ui/Text';
+import { OfferStatusTag } from '@/features/post/components/OfferStatusTag';
 import { ShopperAvatar } from '@/features/post/components/ShopperAvatar';
 import { formatMoney } from '@/features/post/money';
 
@@ -31,8 +32,9 @@ function HeaderPill({ label, onPress, testID }: { label: string; onPress: () => 
 
 /**
  * The chat's white header (Figma "Messages", approved mockup "Chat"): back,
- * the other person's photo and name, "…"; the post's category and budget;
- * then "View details" and, for the buyer only, "Make Payment".
+ * the other person's photo and name, "…"; the post's category, the offer's
+ * status once it isn't pending, and the budget; then "View details" and,
+ * for the buyer of an offer that can still be paid, "Make Payment".
  */
 export function ChatHeader({
   conversation,
@@ -46,6 +48,7 @@ export function ChatHeader({
   onMore: () => void;
 }) {
   const { other, post } = conversation;
+  const canPay = conversation.role === 'BUYER' && conversation.offer.status === 'PENDING' && !conversation.order;
   return (
     <SafeAreaView edges={['top']} className="gap-[18px] bg-white px-5 pb-3.5">
       <View className="flex-row items-start justify-between pt-2.5">
@@ -61,9 +64,11 @@ export function ChatHeader({
 
       <View className="flex-row items-center gap-2.5">
         <Icon name="bag" size={20} color="grey-100" />
-        <Text variant="body-sm" weight="medium" numberOfLines={1} className="flex-1">
+        <Text variant="body-sm" weight="medium" numberOfLines={1} className="shrink">
           {post.category}
         </Text>
+        <OfferStatusTag status={conversation.offer.status} />
+        <View className="flex-1" />
         <Text variant="body-sm" weight="semibold" testID="chat-budget">
           {formatMoney(post.budgetAmount, post.currency)}
         </Text>
@@ -71,7 +76,7 @@ export function ChatHeader({
 
       <View className="flex-row gap-2.5">
         <HeaderPill label="View details" onPress={onViewDetails} testID="chat-view-details" />
-        {conversation.role === 'BUYER' ? (
+        {canPay ? (
           <HeaderPill label="Make Payment" onPress={onMakePayment} testID="chat-make-payment" />
         ) : null}
       </View>

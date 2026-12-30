@@ -6,6 +6,7 @@ import type { ApiRequest } from '@/lib/api';
 
 import { apiError, renderAuthApp, stubApi, user } from '../../../../../test/auth-app';
 import { conversationDetail, conversationsPage, message, messagesPage } from '../../../../../test/chat-fixtures';
+import { wallet } from '../../../../../test/order-fixtures';
 
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 const launch = ImagePicker.launchImageLibraryAsync as jest.Mock;
@@ -37,6 +38,7 @@ async function openChat(handlers: Handlers = {}) {
     '/me/conversations/c1/messages': () =>
       messagesPage([message('m2', { mine: true, senderId: user.id, body: 'Yes please.', createdAt: today(0, 2) })]),
     '/me/conversations/c1/read': () => ({ read: 0, readAt: null }),
+    '/me/wallet': () => ({ wallet: wallet() }),
     ...handlers,
   });
   await renderAuthApp({ signedIn: true, initialUrl: '/chats/c1' });
@@ -55,7 +57,8 @@ describe('header', () => {
     expect(screen.getByTestId('chat-view-details')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId('chat-make-payment'));
-    expect(await screen.findByText('Payments are coming soon')).toBeOnTheScreen();
+    const sheet = within(await screen.findByTestId('pay-sheet'));
+    await fireEvent.press(sheet.getByLabelText('Close'));
     await fireEvent.press(screen.getByTestId('chat-more'));
     expect(await screen.findByText('More options are coming soon')).toBeOnTheScreen();
   });
