@@ -1,6 +1,7 @@
 import { Pressable, Switch, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { InlineLoader } from '@/components/ui/InlineLoader';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/theme/tokens';
 
@@ -12,6 +13,8 @@ export type SettingsRowProps = {
   soon?: boolean;
   /** A switch in place of the chevron; tapping the row or the switch calls `onPress`. */
   switchValue?: boolean;
+  /** Shows the shared loader in place of the chevron and blocks taps. */
+  loading?: boolean;
   testID?: string;
 };
 
@@ -19,14 +22,23 @@ export type SettingsRowProps = {
  * One Figma Account row: grey icon, label, then a chevron or a switch.
  * The whole 44 px row is the touch target.
  */
-export function SettingsRow({ icon, label, onPress, soon = false, switchValue, testID }: SettingsRowProps) {
+export function SettingsRow({
+  icon,
+  label,
+  onPress,
+  soon = false,
+  switchValue,
+  loading = false,
+  testID,
+}: SettingsRowProps) {
   const hasSwitch = switchValue !== undefined;
   return (
     <Pressable
       onPress={onPress}
+      disabled={loading}
       accessibilityRole={hasSwitch ? 'switch' : 'button'}
       accessibilityLabel={soon ? `${label}, coming soon` : label}
-      accessibilityState={hasSwitch ? { checked: switchValue } : undefined}
+      accessibilityState={hasSwitch ? { checked: switchValue } : { busy: loading, disabled: loading }}
       className="h-11 flex-row items-center justify-between active:opacity-60"
       testID={testID}
     >
@@ -44,6 +56,10 @@ export function SettingsRow({ icon, label, onPress, soon = false, switchValue, t
           ios_backgroundColor={colors['grey-50']}
           testID={testID ? `${testID}-switch` : undefined}
         />
+      ) : loading ? (
+        <View className="h-6 w-6 items-center justify-center" testID={testID ? `${testID}-loader` : undefined}>
+          <InlineLoader color="grey-200" />
+        </View>
       ) : (
         <View className="flex-row items-center gap-2">
           {soon ? (

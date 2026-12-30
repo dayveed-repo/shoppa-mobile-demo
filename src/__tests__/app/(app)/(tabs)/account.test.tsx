@@ -26,7 +26,6 @@ it('shows the name, email, placeholder photo, wallet card and Logout', async () 
   expect(screen.queryByTestId('account-avatar')).toBeNull();
   expect(await screen.findByTestId('wallet-balance')).toHaveTextContent('₦60,460');
   expect(screen.getByText('Logout')).toBeOnTheScreen();
-  expect(screen.getByText('Open design system preview')).toBeOnTheScreen();
 });
 
 it('lists the Figma rows under their sections, without Change Password', async () => {

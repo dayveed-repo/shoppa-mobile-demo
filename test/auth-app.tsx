@@ -13,6 +13,7 @@ import ChatsLayout from '../src/app/(app)/chats/_layout';
 import WalletLayout from '../src/app/(app)/wallet/_layout';
 import WalletScreen from '../src/app/(app)/wallet/index';
 import SettingsLayout from '../src/app/(app)/settings/_layout';
+import NewPasswordScreen from '../src/app/(app)/settings/new-password';
 import ProfileScreen from '../src/app/(app)/settings/profile';
 import PostTab from '../src/app/(app)/(tabs)/index';
 import MessagesTab from '../src/app/(app)/(tabs)/messages';
@@ -154,6 +155,7 @@ export async function renderAuthApp({
       '(app)/wallet/index': WalletScreen,
       '(app)/settings/_layout': SettingsLayout,
       '(app)/settings/profile': ProfileScreen,
+      '(app)/settings/new-password': NewPasswordScreen,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/onboarding': Onboarding,
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },

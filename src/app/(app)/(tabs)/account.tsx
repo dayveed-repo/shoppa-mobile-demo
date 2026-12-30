@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,9 +10,13 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { Toast, useToast } from "@/components/ui/Toast";
+import { verifyResetCode } from "@/features/account/account-api";
 import { takeAccountNotice } from "@/features/account/account-notice";
 import { SettingsRow } from "@/features/account/components/SettingsRow";
 import { SettingsSection } from "@/features/account/components/SettingsSection";
+import { useRequestResetCode } from "@/features/account/use-account";
+import { CodeSheet } from "@/features/auth/components/CodeSheet";
+import { maskPhone } from "@/features/auth/rules";
 import { useSession } from "@/features/auth/session-provider";
 import { useMe } from "@/features/auth/use-me";
 import { WalletCard } from "@/features/wallet/components/WalletCard";
@@ -25,7 +29,6 @@ import { ACCOUNT_COPIED } from "../wallet";
 export const COMING_SOON = {
   addresses: "My Addresses are coming soon",
   notifications: "Notifications are coming soon",
-  forgotPassword: "Forgot Password is coming soon",
   report: "Report a Problem is coming soon",
   feedback: "Feedback is coming soon",
 } as const;
@@ -42,6 +45,20 @@ export default function AccountTab() {
   const wallet = useWallet();
   const toast = useToast();
   const { show } = toast;
+  const requestCode = useRequestResetCode();
+  const [codeSheet, setCodeSheet] = useState<{ resendAfter: number } | null>(
+    null,
+  );
+
+  // Forgot Password: ask for a code (the row shows the loader), then the sheet.
+  const forgotPassword = async () => {
+    try {
+      const { expiresInSeconds } = await requestCode.mutateAsync();
+      setCodeSheet({ resendAfter: expiresInSeconds });
+    } catch (caught) {
+      show(getErrorMessage(caught));
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -155,7 +172,8 @@ export default function AccountTab() {
               <SettingsRow
                 icon="lock"
                 label="Forgot Password"
-                onPress={soon(COMING_SOON.forgotPassword)}
+                onPress={forgotPassword}
+                loading={requestCode.isPending}
                 testID="row-forgot-password"
               />
             </SettingsSection>
@@ -188,6 +206,24 @@ export default function AccountTab() {
           </View>
         </ScrollView>
       )}
+      {codeSheet && me.data ? (
+        <CodeSheet
+          visible
+          resendAfter={codeSheet.resendAfter}
+          title="Verify it’s you"
+          message={`Enter the 6-digit code we sent to ${maskPhone(me.data.phone)}`}
+          verify={verifyResetCode}
+          resend={() => requestCode.mutateAsync()}
+          onClose={() => setCodeSheet(null)}
+          onVerified={(resetToken) => {
+            setCodeSheet(null);
+            router.push({
+              pathname: "/settings/new-password",
+              params: { resetToken },
+            });
+          }}
+        />
+      ) : null}
       <Toast
         message={toast.toast.message}
         tone={toast.toast.tone}
