@@ -1,6 +1,6 @@
 # 08. Wallet and paying offers
 
-Status: approved
+Status: done
 Branch: feature/wallet-payments
 Date: 2026-12-29
 
@@ -77,4 +77,24 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Closed 2026-12-30 on `feature/wallet-payments`.
+
+1. **Data layer** (commit `643a0a7`): `src/features/wallet/` and `src/features/order/` calls, hooks, payment rules and cache updates; `useRequestId`; `clientId` on new posts; `order:updated` on the socket; leftover kobo moved to the last payment.
+2. **Account and Wallet** (commit `62ff4a1`): `expo-clipboard`, `WalletCard`, the Wallet screen with history and `TopUpSheet`, the rewritten Account tab.
+3. **Paying in the chat** (commit `f4dbdfd`): `PaySheet`, `PaymentPicker`, `WalletLine`, `OrderBar`, `OrderSheet`, `ConfirmSheet`, `DeclinedNotice`, `OfferStatusTag` in the chat header.
+4. **Posts**: the In progress tab, `POST_STATUS_LOOK`, offer status tags on `OfferRow`.
+5. **Docs**: AGENTS.md (Wallet and orders rules, sheets, statuses, money rounding, structure, tests); this Result.
+
+Fix after step 3 (commit `121119e`): on the iPhone, tapping "Top up ₦X" in the pay sheet froze the app. iOS shows one modal at a time, and the top-up sheet opened while the pay sheet was still sliding away. `BottomSheet` now waits until any closing sheet has gone before it opens (applies to every sheet-to-sheet move).
+
+Differences from the plan:
+
+- **Account tab** no longer shows the phone number; it shows the email under the name.
+- **Shopper's chat** never loads a wallet (`useWallet({ enabled })`); payouts show in the shopper's own Wallet.
+- **Confirm with nothing left to pay** shows "Confirm delivery" instead of "Pay ₦X and confirm".
+- **Top-up amount from a shortfall** is rounded up to whole naira (at least ₦100), so it always covers it.
+- **Filter tabs** scroll sideways: four tabs don't fit a 375-wide phone.
+
+Checks at close: type check, all unit tests and the Android bundle pass. Lint not run (`expo lint` would install ESLint). Not yet confirmed on the user's iPhone: the whole money flow (top up, pay 1st of 3, pay the 2nd, pay the rest and confirm), and the sheet-to-sheet fix.
+
+Left for later: withdrawals, refunds, cancelling an order, payment reminders and overdue states, the other Account rows, the Maestro flow above.
