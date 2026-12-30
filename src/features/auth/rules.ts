@@ -27,6 +27,14 @@ export function formatPhone(e164: string): string {
   return parsePhoneNumberFromString(e164)?.formatInternational() ?? e164;
 }
 
+/** A stored number with its middle hidden: `+2348031234567` → `+234 803 ••• 4567`. */
+export function maskPhone(e164: string): string {
+  const parts = formatPhone(e164).split(' ');
+  if (parts.length !== 4) return formatPhone(e164);
+  parts[2] = '•••';
+  return parts.join(' ');
+}
+
 export function phoneError(input: string): string | null {
   return toE164(input) ? null : messages.phone;
 }

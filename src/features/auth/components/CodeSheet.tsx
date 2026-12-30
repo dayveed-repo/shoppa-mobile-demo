@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -10,25 +10,40 @@ import { Toast, useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api-error';
 import { getErrorMessage } from '@/lib/errors';
 
-import { requestCode, verifyCode } from '../auth-api';
-
-export type CodeSheetProps = {
+export type CodeSheetProps<T> = {
   visible: boolean;
-  phone: string;
   /** Seconds before "Resend" appears (from the code request). */
   resendAfter: number;
+  title?: string;
+  /** The line under the title; may hold bold parts, e.g. a masked phone. */
+  message?: ReactNode;
+  /** Checks the code; a 401 means a wrong code. Its result goes to `onVerified`. */
+  verify: (code: string) => Promise<T>;
+  /** Sends a new code; answers with the seconds before the next resend. */
+  resend: () => Promise<{ expiresInSeconds: number }>;
   onClose: () => void;
-  onVerified: (signupToken: string) => void;
+  onVerified: (result: T) => void;
 };
 
 const formatSeconds = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
- * "Verify your Phone Number" (Figma code sheet). Checks the code as soon as
- * the 6th digit is in. A wrong code turns the boxes red with the
- * "Incorrect Code" toast; the countdown turns into "Resend".
+ * The Figma code sheet, shared by sign-up ("Verify your Phone Number") and
+ * Forgot Password ("Verify it's you"): the caller gives the words and the
+ * verify and resend calls. Checks the code as soon as the 6th digit is in. A
+ * wrong code turns the boxes red with the "Incorrect Code" toast; the
+ * countdown turns into "Resend".
  */
-export function CodeSheet({ visible, phone, resendAfter, onClose, onVerified }: CodeSheetProps) {
+export function CodeSheet<T>({
+  visible,
+  resendAfter,
+  title = 'Verify your Phone Number',
+  message = 'Enter the OTP we sent to your phone number',
+  verify: verifyCode,
+  resend: requestCode,
+  onClose,
+  onVerified,
+}: CodeSheetProps<T>) {
   const [code, setCode] = useState('');
   const [wrong, setWrong] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(resendAfter);
@@ -49,9 +64,9 @@ export function CodeSheet({ visible, phone, resendAfter, onClose, onVerified }: 
   }, [visible, secondsLeft]);
 
   const verify = useMutation({
-    mutationFn: (value: string) => verifyCode(phone, value),
+    mutationFn: (value: string) => verifyCode(value),
     retry: false,
-    onSuccess: ({ signupToken }) => onVerified(signupToken),
+    onSuccess: (result) => onVerified(result),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
         setWrong(true);
@@ -63,7 +78,7 @@ export function CodeSheet({ visible, phone, resendAfter, onClose, onVerified }: 
   });
 
   const resend = useMutation({
-    mutationFn: () => requestCode(phone),
+    mutationFn: () => requestCode(),
     onSuccess: ({ expiresInSeconds }) => {
       setCode('');
       setWrong(false);
@@ -80,10 +95,10 @@ export function CodeSheet({ visible, phone, resendAfter, onClose, onVerified }: 
       <View className="gap-[35px]">
         <View className="gap-1">
           <Text variant="display-sm" accessibilityRole="header">
-            Verify your Phone Number
+            {title}
           </Text>
           <Text variant="body-sm" className="text-grey-200">
-            Enter the OTP we sent to your phone number
+            {message}
           </Text>
         </View>
 

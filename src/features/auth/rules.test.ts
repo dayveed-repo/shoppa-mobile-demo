@@ -2,6 +2,7 @@ import {
   emailError,
   formatPhone,
   isCompleteCode,
+  maskPhone,
   nameError,
   normaliseEmail,
   passwordChecks,
@@ -17,6 +18,16 @@ describe('formatPhone', () => {
 
   it('leaves something it cannot read as it is', () => {
     expect(formatPhone('not a number')).toBe('not a number');
+  });
+});
+
+describe('maskPhone', () => {
+  it('hides the middle digits of a stored number', () => {
+    expect(maskPhone('+2348031234567')).toBe('+234 803 ••• 4567');
+  });
+
+  it('leaves something it cannot read as it is', () => {
+    expect(maskPhone('not a phone')).toBe('not a phone');
   });
 });
 

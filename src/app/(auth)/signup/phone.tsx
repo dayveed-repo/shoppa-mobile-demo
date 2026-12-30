@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
-import { requestCode } from '@/features/auth/auth-api';
+import { requestCode, verifyCode } from '@/features/auth/auth-api';
 import { AuthScreen } from '@/features/auth/components/AuthScreen';
 import { AuthSwitchLink } from '@/features/auth/components/AuthSwitchLink';
 import { CodeSheet } from '@/features/auth/components/CodeSheet';
@@ -89,8 +89,9 @@ export default function SignupPhone() {
       {sheet ? (
         <CodeSheet
           visible
-          phone={sheet.phone}
           resendAfter={sheet.resendAfter}
+          verify={(code) => verifyCode(sheet.phone, code).then((res) => res.signupToken)}
+          resend={() => requestCode(sheet.phone)}
           onClose={() => setSheet(null)}
           onVerified={(signupToken) => {
             update({ phone: sheet.phone, signupToken });
