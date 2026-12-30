@@ -10,6 +10,8 @@ import TabsLayout from '../src/app/(app)/(tabs)/_layout';
 import AccountTab from '../src/app/(app)/(tabs)/account';
 import Chat from '../src/app/(app)/chats/[id]';
 import ChatsLayout from '../src/app/(app)/chats/_layout';
+import WalletLayout from '../src/app/(app)/wallet/_layout';
+import WalletScreen from '../src/app/(app)/wallet/index';
 import PostTab from '../src/app/(app)/(tabs)/index';
 import MessagesTab from '../src/app/(app)/(tabs)/messages';
 import ShopTab from '../src/app/(app)/(tabs)/shop';
@@ -146,6 +148,8 @@ export async function renderAuthApp({
       '(app)/my-posts/[id]': MyPost,
       '(app)/chats/_layout': ChatsLayout,
       '(app)/chats/[id]': Chat,
+      '(app)/wallet/_layout': WalletLayout,
+      '(app)/wallet/index': WalletScreen,
       '(auth)/_layout': { default: AuthLayout, unstable_settings: authSettings },
       '(auth)/onboarding': Onboarding,
       '(auth)/signup/_layout': { default: SignupLayout, unstable_settings: { anchor: 'phone' } },
