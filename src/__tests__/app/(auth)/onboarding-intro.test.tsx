@@ -65,7 +65,7 @@ it('plays the build-in once: after logging out it is simply there', async () => 
 
   await fireEvent.press(screen.getByTestId('tab-account'));
   await wait(0);
-  await fireEvent.press(screen.getByText('Log out'));
+  await fireEvent.press(screen.getByText('Logout'));
   await wait(0);
   await wait(0);
 

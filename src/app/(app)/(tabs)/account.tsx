@@ -1,32 +1,56 @@
-import { Image } from 'expo-image';
-import { Link, router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { Image } from "expo-image";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
+import { ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BrandLoader } from '@/components/ui/BrandLoader';
-import { Button } from '@/components/ui/Button';
-import { ErrorState } from '@/components/ui/ErrorState';
-import { Icon } from '@/components/ui/Icon';
-import { TabHeader } from '@/components/ui/TabHeader';
-import { Text } from '@/components/ui/Text';
-import { Toast, useToast } from '@/components/ui/Toast';
-import { useSession } from '@/features/auth/session-provider';
-import { useMe } from '@/features/auth/use-me';
-import { WalletCard } from '@/features/wallet/components/WalletCard';
-import { useWallet } from '@/features/wallet/use-wallet';
-import { getErrorMessage } from '@/lib/errors';
+import { BrandLoader } from "@/components/ui/BrandLoader";
+import { Button } from "@/components/ui/Button";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { Icon } from "@/components/ui/Icon";
+import { Text } from "@/components/ui/Text";
+import { Toast, useToast } from "@/components/ui/Toast";
+import { takeAccountNotice } from "@/features/account/account-notice";
+import { SettingsRow } from "@/features/account/components/SettingsRow";
+import { SettingsSection } from "@/features/account/components/SettingsSection";
+import { useSession } from "@/features/auth/session-provider";
+import { useMe } from "@/features/auth/use-me";
+import { WalletCard } from "@/features/wallet/components/WalletCard";
+import { useWallet } from "@/features/wallet/use-wallet";
+import { getErrorMessage } from "@/lib/errors";
 
-import { ACCOUNT_COPIED } from '../wallet';
+import { ACCOUNT_COPIED } from "../wallet";
+
+/** Rows whose features come later: tapping one says so (prompts/09-profile-password.md). */
+export const COMING_SOON = {
+  addresses: "My Addresses are coming soon",
+  notifications: "Notifications are coming soon",
+  forgotPassword: "Forgot Password is coming soon",
+  report: "Report a Problem is coming soon",
+  feedback: "Feedback is coming soon",
+} as const;
 
 /**
  * Account (Figma "Account", approved mockup "Account"): who's signed in, the
- * wallet card (tap to open Wallet) and Log out. Figma's other rows wait for
- * their features.
+ * wallet card (tap to open Wallet), the settings rows and Logout. Figma's
+ * Change Password row is left out; rows not built yet show "Soon" and say so
+ * when tapped. A screen that just closed can leave a toast to show here.
  */
 export default function AccountTab() {
   const { signOut } = useSession();
   const me = useMe();
   const wallet = useWallet();
   const toast = useToast();
+  const { show } = toast;
+
+  useFocusEffect(
+    useCallback(() => {
+      const notice = takeAccountNotice();
+      if (notice) show(notice.message, notice.tone);
+    }, [show]),
+  );
+
+  const soon = (message: string) => () => show(message, "info");
 
   let walletPart;
   if (wallet.isPending) {
@@ -47,58 +71,129 @@ export default function AccountTab() {
     walletPart = (
       <WalletCard
         wallet={wallet.data}
-        onPress={() => router.push('/wallet')}
-        onCopied={() => toast.show(ACCOUNT_COPIED, 'info', 'copy')}
+        onPress={() => router.push("/wallet")}
+        onCopied={() => show(ACCOUNT_COPIED, "info", "copy")}
       />
     );
   }
 
   return (
-    <View className="flex-1 bg-white">
-      <TabHeader title="Account" />
+    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
       {me.isPending ? (
         <BrandLoader message="Loading your account…" />
       ) : me.isError ? (
-        <ErrorState message={getErrorMessage(me.error)} onRetry={() => me.refetch()} />
+        <ErrorState
+          message={getErrorMessage(me.error)}
+          onRetry={() => me.refetch()}
+        />
       ) : (
-        <>
-          <ScrollView contentContainerClassName="gap-6 px-5 pb-6 pt-5">
-            <View className="flex-row items-center gap-3.5">
-              <View className="h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-grey-25">
-                {me.data.avatarUrl ? (
-                  <Image
-                    source={{ uri: me.data.avatarUrl }}
-                    style={{ width: '100%', height: '100%' }}
-                    contentFit="cover"
-                    accessibilityLabel="Your profile photo"
-                    testID="account-avatar"
-                  />
-                ) : (
-                  <Icon name="user-filled" size={32} color="grey-100" />
-                )}
-              </View>
-              <View className="flex-1 gap-0.5">
-                <Text variant="body" weight="semibold" numberOfLines={1}>{`${me.data.firstName} ${me.data.lastName}`}</Text>
-                <Text variant="body-sm" className="text-grey-300" numberOfLines={1} testID="account-email">
-                  {me.data.email}
-                </Text>
-              </View>
+        <ScrollView contentContainerClassName="gap-[30px] px-5 pb-8 pt-4">
+          <View className="items-center gap-3.5">
+            <View
+              className="h-[68px] w-[92px] items-center justify-center overflow-hidden rounded-full bg-grey-25"
+              style={{ borderCurve: "continuous" }}
+            >
+              {me.data.avatarUrl ? (
+                <Image
+                  source={{ uri: me.data.avatarUrl }}
+                  style={{ width: "100%", height: "100%" }}
+                  contentFit="cover"
+                  accessibilityLabel="Your profile photo"
+                  testID="account-avatar"
+                />
+              ) : (
+                <Icon name="user-filled" size={40} color="grey-100" />
+              )}
             </View>
-            {walletPart}
-            {__DEV__ ? (
-              <Link href="/dev/design-system">
-                <Text variant="body-sm" weight="semibold" className="text-primary">
-                  Open design system preview
-                </Text>
-              </Link>
-            ) : null}
-          </ScrollView>
-          <View className="px-5 pb-4">
-            <Button label="Log out" loadingLabel="Logging out…" variant="soft" onPress={signOut} />
+            <View className="items-center gap-1">
+              <Text
+                variant="title"
+                className="text-ink"
+                numberOfLines={1}
+                accessibilityRole="header"
+              >
+                {`${me.data.firstName} ${me.data.lastName}`}
+              </Text>
+              <Text
+                variant="body-sm"
+                weight="medium"
+                className="text-grey-150"
+                numberOfLines={1}
+                testID="account-email"
+              >
+                {me.data.email}
+              </Text>
+            </View>
           </View>
-        </>
+
+          {walletPart}
+
+          <View className="gap-[27px]">
+            <SettingsSection title="Account">
+              <SettingsRow
+                icon="user-filled"
+                label="Profile"
+                onPress={() => router.push("/settings/profile")}
+                testID="row-profile"
+              />
+              <SettingsRow
+                icon="signpost"
+                label="My Addresses"
+                soon
+                onPress={soon(COMING_SOON.addresses)}
+                testID="row-addresses"
+              />
+              <SettingsRow
+                icon="bell-filled"
+                label="Notifications"
+                switchValue={false}
+                onPress={soon(COMING_SOON.notifications)}
+                testID="row-notifications"
+              />
+            </SettingsSection>
+            <SettingsSection title="Security">
+              <SettingsRow
+                icon="lock"
+                label="Forgot Password"
+                onPress={soon(COMING_SOON.forgotPassword)}
+                testID="row-forgot-password"
+              />
+            </SettingsSection>
+            <SettingsSection title="Help & Feedback">
+              <SettingsRow
+                icon="alert"
+                label="Report a Problem"
+                soon
+                onPress={soon(COMING_SOON.report)}
+                testID="row-report"
+              />
+              <SettingsRow
+                icon="feedback"
+                label="Feedback"
+                soon
+                onPress={soon(COMING_SOON.feedback)}
+                testID="row-feedback"
+              />
+            </SettingsSection>
+          </View>
+
+          <View className="gap-4 pt-5">
+            <Button
+              label="Logout"
+              loadingLabel="Logging out…"
+              variant="danger-outline"
+              icon="logout"
+              onPress={signOut}
+            />
+          </View>
+        </ScrollView>
       )}
-      <Toast message={toast.toast.message} tone={toast.toast.tone} icon={toast.toast.icon} testID="toast" />
-    </View>
+      <Toast
+        message={toast.toast.message}
+        tone={toast.toast.tone}
+        icon={toast.toast.icon}
+        testID="toast"
+      />
+    </SafeAreaView>
   );
 }

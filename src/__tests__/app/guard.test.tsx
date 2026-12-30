@@ -32,7 +32,7 @@ it('log out revokes the session, clears it and returns to onboarding', async () 
   await screen.findByText(POST_TAB_GREETING);
 
   await fireEvent.press(screen.getByTestId('tab-account'));
-  await fireEvent.press(await screen.findByText('Log out'));
+  await fireEvent.press(await screen.findByText('Logout'));
 
   expect(await screen.findByText('Welcome to Shoppa')).toBeOnTheScreen();
   expect(api).toHaveBeenCalledWith(expect.objectContaining({ path: '/auth/logout', body: { refreshToken: 'r1' } }));

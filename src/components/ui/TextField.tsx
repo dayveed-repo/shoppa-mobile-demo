@@ -31,6 +31,8 @@ export type TextFieldProps = Omit<TextInputProps, 'secureTextEntry' | 'style'> &
   countryFlag?: string;
   /** Phone variant: opens a country picker when given. */
   onPressCountry?: () => void;
+  /** Shown but not editable, with a lock at the right (e.g. the phone on Profile). */
+  locked?: boolean;
   ref?: Ref<TextInputInstance>;
 };
 
@@ -54,15 +56,17 @@ export function TextField({
   countryCode = '+234',
   countryFlag = '🇳🇬',
   onPressCountry,
+  locked = false,
   onFocus,
   onBlur,
-  editable = true,
+  editable: editableProp = true,
   multiline,
   ref,
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
+  const editable = editableProp && !locked;
   const isPassword = variant === 'password';
   const isPhone = variant === 'phone';
 
@@ -85,7 +89,7 @@ export function TextField({
           multiline ? 'h-[88px] flex-row items-start' : 'h-14 flex-row items-center',
           'overflow-hidden rounded-lg border bg-grey-25',
           error ? 'border-danger' : focused ? 'border-primary' : 'border-grey-25',
-          !editable && 'opacity-60',
+          !editable && !locked && 'opacity-60',
         )}
       >
         {isPhone ? (
@@ -137,6 +141,12 @@ export function TextField({
           }}
           {...inputProps}
         />
+
+        {locked ? (
+          <View className="pr-4" testID={inputProps.testID ? `${inputProps.testID}-lock` : undefined}>
+            <Icon name="lock" size={18} color="grey-200" />
+          </View>
+        ) : null}
 
         {isPassword ? (
           <Pressable
