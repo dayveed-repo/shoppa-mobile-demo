@@ -1,6 +1,6 @@
 # 09. Profile and forgot password
 
-Status: approved
+Status: done
 Branch: feature/profile-password
 Date: 2026-12-30
 
@@ -74,4 +74,22 @@ Each step is one commit. Stop after each and wait for the user to commit.
 
 ## Result
 
-Filled in at close-out.
+Closed 2026-12-30 on `feature/profile-password`.
+
+1. **Data and shared pieces** (commit `553772c`): `account-api.ts` (`updateProfile`, `requestResetCode`, `verifyResetCode`, `setNewPassword`, `profileChanges`, `hasChanges`), `use-account.ts`, `maskPhone`, and `CodeSheet` taking its title, message, verify and resend as props.
+2. **Account tab** (commit `0be8bb0`): icons `lock`, `feedback`, `signpost`, `bell-filled` from Figma, `SettingsRow`, `SettingsSection`, `Button variant="danger-outline"`.
+3. **Profile** (commit `23b230a`): the rebuilt Account tab, `settings/_layout.tsx`, `settings/profile.tsx`, `TextField locked`, `account-notice.ts` for the toast shown back on Account.
+4. **Forgot Password** (commit `58e9719`): the row's loader, the "Verify it’s you" sheet, `settings/new-password.tsx`.
+5. **Docs**: AGENTS.md (Account and settings rules, structure); this Result.
+
+Differences from the plan:
+
+- **Rebuilt Account tab** landed with step 3, not step 2: it opens Profile, which only exists from step 3.
+- **Two more Figma icons** (`signpost` for My Addresses, `bell-filled` for Notifications) so every row matches the design; no new colours.
+- **Logout** reads "Logout" as in Figma (was "Log out"); the design-system link on Account was removed by the user.
+- **Profile photo errors** show under the photo (the picker's own message), not as a toast.
+- **Row loader** is tested in `SettingsRow.test.tsx`: holding the code request open inside the full app test left the test runner stuck.
+
+Checks at close: type check, all 554 unit tests and the Android bundle pass. Lint not run (`expo lint` would install ESLint). Not yet confirmed on the user's iPhone: editing name, email and photo; resetting the password with the code, then logging out and in with the new one. The backend migration `20261230120000_add_password_changed_at` must be applied before the reset works against a real database.
+
+Left for later: Change Password, My Addresses, Notifications, Report a Problem, Feedback, forgot password from Log in, removing the photo, the two Maestro flows above.

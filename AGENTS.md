@@ -98,9 +98,10 @@ src/
     (app)/my-posts/    #   My posts (index) and a post's details ([id])
     (app)/chats/       #   one chat ([id]), opened from the Messages tab or an offer
     (app)/wallet/      #   the Wallet screen (index), opened from the Account tab
+    (app)/settings/    #   account settings opened from the Account tab: profile, new-password
     (auth)/            #   onboarding (first screen when signed out), signup/, login
   components/ui/       # design-system components
-  features/<feature>/  # one folder per resource (post, auth, chat, onboarding, wallet, order): components, hooks, API functions, query keys
+  features/<feature>/  # one folder per resource (post, auth, chat, onboarding, wallet, order, account): components, hooks, API functions, query keys
                        # (auth/RootNavigator.tsx is the signed-in/out guard and draws the launch splash)
   lib/                 # api client, query client, helpers
   theme/               # tokens (until the design-system plan decides otherwise)
@@ -151,6 +152,12 @@ prompts/               # feature plans (history)
   - **Payment rules** (`payment-plan.ts`): `planPayments` mirrors the backend's schedule (1st due today in Lagos, then +7 and +14 days). The picker (`PaymentPicker`) goes in order only (`canToggle`, `toggleCount`): the first is always ticked, only the next can be added, only the last ticked can be removed. Button and line text come from `payButtonLabel`, `orderLine`, `paidTag`, `paymentStatusLine`; don't write them in screens.
   - **Screens:** Account shows the `WalletCard` (hide/show balance shared by every card while the app is open, copy account number) and opens `/wallet` (card, Top up, history by month, 20 a page). In the chat: `PaySheet` (offer or next payments, wallet line, shortfall with "Top up ₦X" that comes back to the sheet), `OrderBar`, `OrderSheet` (read-only for the shopper), `ConfirmSheet`. Amounts and limits shown to the person use the API's wording (`topUpError`, the 409 messages).
   - No card or bank details are typed anywhere; the account number on the card is the API's demo number, shown only to its owner.
+- **Account and settings** (`src/features/account/`, plan `prompts/09-profile-password.md`):
+  - **Account tab** follows Figma "Account" without Change Password: photo, name, email, `WalletCard`, then `SettingsSection`s of `SettingsRow`s (grey icon, label, chevron; `switchValue` for a switch; `loading` shows the loader and blocks taps). Rows not built yet pass `soon` (grey "Soon" by the chevron) and show "<Row> is coming soon" (`COMING_SOON` in `(tabs)/account.tsx`); the Notifications switch always stays off. Logout is `Button variant="danger-outline"`.
+  - **Toast after leaving a screen:** a settings screen that closes calls `leaveAccountNotice(message, tone)` before `router.back()`; the Account tab takes it once when it's shown again (`takeAccountNotice` in `useFocusEffect`). Don't pass toast text as a route param.
+  - **Profile** (`settings/profile.tsx`) reuses `AuthScreen` and the sign-up fields. The phone is a `TextField` with `locked` (lock icon, not editable). `profileChanges(user, form)` sends only what differs (trimmed, email lowercased); Save stays off until `hasChanges`. `useUpdateProfile` puts the returned user in `ME_QUERY_KEY`, so every screen shows the change at once. API field errors (`fields.email` on a 409) show under their field; other failures show as a toast. Back just leaves.
+  - **Forgot Password:** the row calls `useRequestResetCode`, then opens the shared `CodeSheet` (`title` "Verify it’s you", `message` with `maskPhone`, `verify={verifyResetCode}`). The right code pushes `settings/new-password` with the reset pass as a route param; it is never stored. That screen uses the sign-up password rules (`passwordError`) and must match ("Passwords don’t match"); the API checks only the rules. Success saves the new token pair (`useSetNewPassword`) and stays signed in; a 401 means the pass expired or was used, so it goes back to Account with the expired message.
+  - A wrong code or an expired pass is a 401 from a signed-in route: the client refreshes once, retries, then throws the 401 without ending the session.
 - Creating something the API can't recognise as a repeat uses `retry: false`: a retried request could create it twice. The person retries with the button. Reads and safe writes keep the shared retry rule.
 - After adding a route, regenerate the typed routes before the type check: run `npx expo start` briefly (on a spare port if the user's is in use) so `.expo/types/router.d.ts` is rewritten; `expo export` doesn't do it.
 - Screens that load data handle loading, error and empty states as described in "Loading, empty and async states".
