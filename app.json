@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Shoppa",
-    "slug": "livelabs-mobile-demo",
+    "slug": "shoppa",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "livelabsmobiledemo",
+    "scheme": "shoppa",
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
