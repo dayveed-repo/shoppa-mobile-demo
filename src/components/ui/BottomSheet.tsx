@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -7,6 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from './IconButton';
 
@@ -22,6 +24,12 @@ export type BottomSheetProps = {
   closeLabel?: string;
   /** Hide the round close button when the sheet has its own header action (Figma "Instalments"). */
   showClose?: boolean;
+  /**
+   * For sheets with a text field: while the keyboard is open the sheet sits
+   * on top of it and shrinks to the space left, so its bottom button stays
+   * reachable.
+   */
+  avoidKeyboard?: boolean;
   testID?: string;
 };
 
@@ -59,9 +67,12 @@ export function BottomSheet({
   heightRatio = 0.71,
   closeLabel = 'Close',
   showClose = true,
+  avoidKeyboard = false,
   testID,
 }: BottomSheetProps) {
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const keyboard = useReanimatedKeyboardAnimation();
   const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
@@ -92,6 +103,13 @@ export function BottomSheet({
       ? { opacity: progress.value }
       : { transform: [{ translateY: (1 - progress.value) * height }] },
   );
+  const fitStyle = useAnimatedStyle(() => {
+    const full = height * heightRatio;
+    if (!avoidKeyboard) return { bottom: 0, height: full };
+    // iOS reports the keyboard height as a negative number.
+    const lift = Math.abs(keyboard.height.value);
+    return { bottom: lift, height: Math.min(full, height - lift - insets.top) };
+  });
 
   if (!mounted) return null;
 
@@ -112,7 +130,7 @@ export function BottomSheet({
       <View accessibilityViewIsModal pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         <Animated.View
           testID={testID}
-          style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * heightRatio }, sheetStyle]}
+          style={[{ position: 'absolute', left: 0, right: 0 }, fitStyle, sheetStyle]}
           className="bg-white"
         >
           {showClose ? (

@@ -27,7 +27,6 @@ import { ACCOUNT_COPIED } from "../wallet";
 
 /** Rows whose features come later: tapping one says so (prompts/09-profile-password.md). */
 export const COMING_SOON = {
-  addresses: "My Addresses are coming soon",
   notifications: "Notifications are coming soon",
   report: "Report a Problem is coming soon",
   feedback: "Feedback is coming soon",
@@ -156,8 +155,7 @@ export default function AccountTab() {
               <SettingsRow
                 icon="signpost"
                 label="My Addresses"
-                soon
-                onPress={soon(COMING_SOON.addresses)}
+                onPress={() => router.push("/settings/addresses")}
                 testID="row-addresses"
               />
               <SettingsRow

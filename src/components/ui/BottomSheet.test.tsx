@@ -119,3 +119,41 @@ describe('one sheet at a time (iOS shows one modal at a time)', () => {
     expect(screen.getByText('Top up')).toBeTruthy();
   });
 });
+
+describe('avoidKeyboard', () => {
+  const keyboard = jest.requireMock('react-native-keyboard-controller') as {
+    useReanimatedKeyboardAnimation: jest.Mock;
+  };
+  const open = (height: number) => ({ height: { value: height }, progress: { value: height ? 1 : 0 } });
+
+  afterEach(() => keyboard.useReanimatedKeyboardAnimation.mockReset());
+
+  it('sits on top of the open keyboard and shrinks to the space left', async () => {
+    keyboard.useReanimatedKeyboardAnimation.mockReturnValue(open(-400));
+    await render(
+      <BottomSheet visible onClose={() => {}} heightRatio={0.8} avoidKeyboard testID="sheet">
+        <Text>Body</Text>
+      </BottomSheet>,
+    );
+    // Test window is 1334 tall: 1334 - 400 keyboard = 934, less than 0.8 of it.
+    expect(screen.getByTestId('sheet')).toHaveStyle({ bottom: 400, height: 934 });
+  });
+
+  it('stays at full height with the keyboard closed, and ignores it unless asked', async () => {
+    keyboard.useReanimatedKeyboardAnimation.mockReturnValue(open(0));
+    await render(
+      <BottomSheet visible onClose={() => {}} heightRatio={0.8} avoidKeyboard testID="sheet">
+        <Text>Body</Text>
+      </BottomSheet>,
+    );
+    expect(screen.getByTestId('sheet')).toHaveStyle({ bottom: 0, height: 1334 * 0.8 });
+
+    keyboard.useReanimatedKeyboardAnimation.mockReturnValue(open(-400));
+    await render(
+      <BottomSheet visible onClose={() => {}} heightRatio={0.8} testID="plain">
+        <Text>Body</Text>
+      </BottomSheet>,
+    );
+    expect(screen.getByTestId('plain')).toHaveStyle({ bottom: 0, height: 1334 * 0.8 });
+  });
+});

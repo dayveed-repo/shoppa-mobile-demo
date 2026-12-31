@@ -35,18 +35,17 @@ it('lists the Figma rows under their sections, without Change Password', async (
   for (const label of ['Account', 'Security', 'Help & Feedback']) {
     expect(screen.getByRole('header', { name: label })).toBeOnTheScreen();
   }
-  for (const label of ['Profile', 'Notifications', 'Forgot Password']) {
+  for (const label of ['Profile', 'My Addresses', 'Notifications', 'Forgot Password']) {
     expect(screen.getByRole(label === 'Notifications' ? 'switch' : 'button', { name: label })).toBeOnTheScreen();
   }
-  for (const label of ['My Addresses', 'Report a Problem', 'Feedback']) {
+  for (const label of ['Report a Problem', 'Feedback']) {
     expect(screen.getByRole('button', { name: `${label}, coming soon` })).toBeOnTheScreen();
   }
-  expect(screen.getAllByText('Soon')).toHaveLength(3);
+  expect(screen.getAllByText('Soon')).toHaveLength(2);
   expect(screen.queryByText('Change Password')).toBeNull();
 });
 
 it.each([
-  ['row-addresses', 'My Addresses are coming soon'],
   ['row-report', 'Report a Problem is coming soon'],
   ['row-feedback', 'Feedback is coming soon'],
 ])('says %s is coming soon', async (row, message) => {
@@ -66,6 +65,13 @@ it('keeps the Notifications switch off and says it is coming soon', async () => 
   expect(screen.getByTestId('row-notifications-switch')).toHaveProp('value', false);
   await fireEvent.press(screen.getByTestId('row-notifications'));
   expect(screen.getByTestId('row-notifications-switch')).toHaveProp('value', false);
+});
+
+it('opens My Addresses from its row', async () => {
+  stubApi({ ...ok, '/me/addresses': () => ({ addresses: [], page: 1, limit: 20, total: 0, totalPages: 0 }) });
+  await openAccount();
+  await fireEvent.press(await screen.findByTestId('row-addresses'));
+  expect(await screen.findByText('Save places you get deliveries to. They show up when you post.')).toBeOnTheScreen();
 });
 
 it('opens Profile from its row', async () => {
