@@ -65,7 +65,7 @@ export function AddressOption({
         )}
       </View>
       <View className="flex-1 gap-0.5">
-        <Text variant="body-sm" weight="medium" numberOfLines={card ? 1 : 2}>
+        <Text variant="body-sm" weight="medium" numberOfLines={2}>
           {title}
         </Text>
         <Text

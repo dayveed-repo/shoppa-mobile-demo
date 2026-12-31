@@ -2,14 +2,44 @@ import * as Location from 'expo-location';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 
-import { renderAuthApp, stubApi } from '../../../../../test/auth-app';
+import type { AddressPage, SavedAddress } from '@/features/address/address-api';
+import type { ApiRequest } from '@/lib/api';
+
+import { apiError, renderAuthApp, stubApi } from '../../../../../test/auth-app';
+import { SAVED_TO_MY_ADDRESSES } from '../../../../app/(app)/create-post/address';
 
 const location = Location as jest.Mocked<typeof Location>;
 const granted = { granted: true, canAskAgain: true, status: 'granted' } as never;
 const lekki = [{ streetNumber: '12', street: 'Admiralty Way', district: 'Lekki Phase 1', city: 'Lagos', region: 'Lagos' }] as never;
 
+const saved = (id: string, address: string): SavedAddress => ({ id, address, createdAt: '2026-12-30T10:00:00.000Z' });
+const page = (addresses: SavedAddress[]): AddressPage => ({
+  addresses,
+  page: 1,
+  limit: 20,
+  total: addresses.length,
+  totalPages: addresses.length ? 1 : 0,
+});
+const allen = saved('a', '24 Allen Avenue, Ikeja, Lagos');
+const bode = saved('b', '8 Bode Thomas Street, Surulere, Lagos');
+
+/** /me/addresses answers `list`; a POST saves and returns the new one. */
+function addressesApi(list: SavedAddress[] = [allen, bode]) {
+  const posts: ApiRequest[] = [];
+  stubApi({
+    '/me/addresses': (request) => {
+      if (request.method === 'POST') {
+        posts.push(request);
+        return { address: saved('new', (request.body as { address: string }).address) };
+      }
+      return page(list);
+    },
+  });
+  return posts;
+}
+
 beforeEach(() => {
-  stubApi({});
+  addressesApi();
 });
 
 afterEach(() => {
@@ -35,17 +65,45 @@ it('shows step 5 of 5 with Continue off until an address is chosen', async () =>
   expect(screen.getByTestId('address-continue')).toBeDisabled();
 });
 
-it('lists the five places; choosing one fills the field', async () => {
+it('lists my saved addresses; choosing one fills the field', async () => {
   await openAddress();
   await openSheet();
   const sheet = within(screen.getByTestId('address-sheet'));
-  for (const label of ['IKEJA CITY MALL', 'THE PALMS', 'EKO HOTEL', 'NATIONAL THEATRE', 'TRANSCORP HILTON']) {
-    expect(sheet.getByText(label)).toBeOnTheScreen();
-  }
-  await fireEvent.press(sheet.getByTestId('address-national-theatre'));
+  expect(await sheet.findByLabelText('24 Allen Avenue, Ikeja, Lagos, SAVED ADDRESS')).toBeOnTheScreen();
+  expect(sheet.getByLabelText('8 Bode Thomas Street, Surulere, Lagos, SAVED ADDRESS')).toBeOnTheScreen();
+  expect(sheet.queryByText('IKEJA CITY MALL')).toBeNull();
+  await fireEvent.press(sheet.getByTestId('address-saved-b'));
   expect(screen.queryByTestId('address-sheet')).toBeNull();
-  expect(screen.getByText('National Theatre, Iganmu, Lagos')).toBeOnTheScreen();
+  expect(screen.getByText('8 Bode Thomas Street, Surulere, Lagos')).toBeOnTheScreen();
+  expect(screen.queryByTestId('address-saved-note')).toBeNull();
   expect(screen.getByTestId('address-continue')).toBeEnabled();
+});
+
+it('keeps the current location first and says so when nothing is saved', async () => {
+  addressesApi([]);
+  await openAddress();
+  await openSheet();
+  expect(
+    await screen.findByText('No saved addresses yet. Add one and it’s kept in My Addresses for next time.'),
+  ).toBeOnTheScreen();
+  expect(screen.getByText('Use my current location')).toBeOnTheScreen();
+});
+
+it('offers Retry when the saved addresses fail to load', async () => {
+  let fail = true;
+  stubApi({
+    '/me/addresses': () => {
+      if (fail) throw apiError(500, 'Server error');
+      return page([allen]);
+    },
+  });
+  await openAddress();
+  await openSheet();
+  expect(await screen.findByText('We couldn’t load your addresses.')).toBeOnTheScreen();
+  expect(screen.getByText('Use my current location')).toBeOnTheScreen();
+  fail = false;
+  await fireEvent.press(screen.getByText('Retry'));
+  expect(await screen.findByTestId('address-saved-a')).toBeOnTheScreen();
 });
 
 it('puts the current location first when location is allowed', async () => {
@@ -98,28 +156,38 @@ it('offers to try again when the location cannot be found', async () => {
   expect(await screen.findByText('12 Admiralty Way, Lekki Phase 1, Lagos')).toBeOnTheScreen();
 });
 
-it('"Add new address" searches only the five places, with an empty state', async () => {
+it('"Add new address" saves to My Addresses and chooses it', async () => {
+  const posts = addressesApi();
   await openAddress();
   await openSheet();
   await fireEvent.press(screen.getByTestId('address-add-new'));
-  const sheet = within(screen.getByTestId('address-search-sheet'));
-  await fireEvent.changeText(sheet.getByTestId('address-search'), 'lekki');
-  expect(sheet.getByTestId('address-result-the-palms')).toBeOnTheScreen();
-  expect(sheet.queryByTestId('address-result-eko-hotel')).toBeNull();
+  const sheet = within(await screen.findByTestId('add-address-sheet'));
+  await fireEvent.changeText(sheet.getByTestId('add-address-field'), '5 Ajose Adeogun Street, Victoria Island, Lagos');
+  await fireEvent.press(sheet.getByTestId('add-address-save'));
 
-  await fireEvent.changeText(sheet.getByTestId('address-search'), 'kano');
-  expect(sheet.getByTestId('address-search-empty')).toBeOnTheScreen();
+  await waitFor(() => expect(screen.queryByTestId('add-address-sheet')).toBeNull());
+  expect(screen.queryByTestId('address-sheet')).toBeNull();
+  expect(screen.getByText('5 Ajose Adeogun Street, Victoria Island, Lagos')).toBeOnTheScreen();
+  expect(screen.getByTestId('address-saved-note')).toHaveTextContent(SAVED_TO_MY_ADDRESSES);
+  expect(posts).toHaveLength(1);
+  expect(screen.getByTestId('address-continue')).toBeEnabled();
+});
 
-  await fireEvent.changeText(sheet.getByTestId('address-search'), 'abuja');
-  await fireEvent.press(sheet.getByTestId('address-result-transcorp-hilton'));
-  expect(screen.queryByTestId('address-search-sheet')).toBeNull();
-  expect(screen.getByText('Transcorp Hilton, 1 Aguiyi Ironsi Street, Maitama, Abuja')).toBeOnTheScreen();
+it('uses the current location for this post only, without saving it', async () => {
+  const posts = addressesApi();
+  location.getForegroundPermissionsAsync.mockResolvedValueOnce(granted);
+  location.reverseGeocodeAsync.mockResolvedValueOnce(lekki);
+  await openAddress();
+  await openSheet();
+  await fireEvent.press(await screen.findByLabelText('12 Admiralty Way, Lekki Phase 1, Lagos, CURRENT LOCATION'));
+  expect(screen.getByText('12 Admiralty Way, Lekki Phase 1, Lagos')).toBeOnTheScreen();
+  expect(posts).toHaveLength(0);
 });
 
 it('moves on to the review', async () => {
   await openAddress();
   await openSheet();
-  await fireEvent.press(screen.getByTestId('address-eko-hotel'));
+  await fireEvent.press(await screen.findByTestId('address-saved-a'));
   await fireEvent.press(screen.getByTestId('address-continue'));
   expect(await screen.findByText('Ready to get offers?')).toBeOnTheScreen();
 });
